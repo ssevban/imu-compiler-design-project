@@ -1,0 +1,11 @@
+// lambdas cannot capture locals or parameters (no closures)
+int apply(int(int) f, int x) { return f(x); }
+
+int add_k(int k, int n) {
+    return apply((int x) => x + k, n);
+}
+
+int main() {
+    print_int(add_k(1, 2));
+    return 0;
+}

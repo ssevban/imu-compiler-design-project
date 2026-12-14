@@ -1,0 +1,14 @@
+// independent type errors in different functions are all reported
+int f(int a) {
+    return a && true;
+}
+
+bool g(bool b) {
+    return b + 1;
+}
+
+int main() {
+    print_bool(f(1));
+    print_int(g(2));
+    return 0;
+}

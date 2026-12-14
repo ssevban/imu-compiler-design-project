@@ -1,0 +1,7 @@
+int inc(int x) { return x + 1; }
+
+int main() {
+    print_bool(inc == inc);
+    print_bool(1 == true);
+    return 0;
+}

@@ -1,0 +1,1 @@
+tests/errors/type_if_cond.src:2:9: error: condition of 'if' must be bool, found int

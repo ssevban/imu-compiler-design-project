@@ -1,0 +1,6 @@
+int f(int n) {
+    return n;
+    print_int(n);
+}
+
+int main() { return f(0); }

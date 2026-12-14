@@ -1,0 +1,1 @@
+tests/errors/type_return.src:2:12: error: 'is_zero' must return bool, found int

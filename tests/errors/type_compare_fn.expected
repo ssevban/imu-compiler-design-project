@@ -1,0 +1,2 @@
+tests/errors/type_compare_fn.src:4:20: error: cannot compare functions with '=='
+tests/errors/type_compare_fn.src:5:18: error: operands of '==' have different types: int and bool

@@ -1,0 +1,5 @@
+int main() {
+    int x = 5;
+    print_int(x(2));
+    return 0;
+}

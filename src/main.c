@@ -4,6 +4,7 @@
 
 #include "ast.h"
 #include "diag.h"
+#include "typecheck.h"
 
 extern FILE *yyin;
 extern Program *parse_result;
@@ -95,6 +96,11 @@ int main(int argc, char **argv) {
         else render_png(&dot, out);
         return 0;
     }
+
+    List *order = typecheck(prog);
+    if (diag_count() > 0) fail_with_diagnostics();
+    (void)order;
+    if (mode == M_CHECK) return 0;
 
     fprintf(stderr, "fplc: this mode is not implemented yet\n");
     return 1;

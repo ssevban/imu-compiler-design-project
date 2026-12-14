@@ -1,0 +1,1 @@
+tests/errors/type_redefine_local.src:3:9: error: 'x' is already defined in this block at line 2

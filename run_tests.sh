@@ -17,7 +17,7 @@ for dir in tests/errors tests/recovery; do
   for src in "$dir"/*.src; do
     [ -e "$src" ] || continue
     exp=${src%.src}.expected
-    ./fplc "$src" --emit-ast > /dev/null 2> "$TMP/err"
+    ./fplc "$src" --check > /dev/null 2> "$TMP/err"
     code=$?
     if [ $code -ne 1 ]; then bad "$src" "exit $code, expected 1"
     elif ! diff -u "$exp" "$TMP/err" > "$TMP/diff"; then bad "$src" "diagnostics differ"; cat "$TMP/diff"
@@ -32,7 +32,7 @@ for src in tests/valid/*.src examples/*.src; do
   crashed=-1
   for ((n = 0; n < size; n++)); do
     if [ $n -eq 0 ]; then : > "$TMP/cut.src"; else head -c "$n" "$src" > "$TMP/cut.src"; fi
-    perl -e 'alarm 2; exec @ARGV' ./fplc "$TMP/cut.src" --emit-ast > /dev/null 2>&1
+    perl -e 'alarm 2; exec @ARGV' ./fplc "$TMP/cut.src" --check > /dev/null 2>&1
     code=$?
     if [ $code -gt 1 ]; then crashed=$n; break; fi
   done

@@ -1,0 +1,7 @@
+tests/recovery/type_multi.src:3:12: error: operand of '&&' must be bool, found int
+tests/recovery/type_multi.src:3:14: error: 'f' must return int, found bool
+tests/recovery/type_multi.src:7:12: error: operand of '+' must be int, found bool
+tests/recovery/type_multi.src:7:14: error: 'g' must return bool, found int
+tests/recovery/type_multi.src:11:16: error: argument 1 of 'print_bool' must be bool, found int
+tests/recovery/type_multi.src:12:15: error: argument 1 of 'print_int' must be int, found bool
+tests/recovery/type_multi.src:12:17: error: argument 1 of 'g' must be bool, found int

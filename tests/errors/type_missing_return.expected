@@ -1,0 +1,1 @@
+tests/errors/type_missing_return.src:1:5: error: missing return at the end of function 'sign'

@@ -1,0 +1,6 @@
+int a = b + 1;
+int b = get_a();
+
+int get_a() { return a; }
+
+int main() { return a; }

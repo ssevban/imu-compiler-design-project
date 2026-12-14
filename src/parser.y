@@ -215,7 +215,7 @@ unary
 
 postfix
     : primary                               { $$ = $1; }
-    | postfix "(" args ")"                  { $$ = expr_new(E_CALL, L(@2)); $$->u.call.fn = $1; $$->u.call.args = $3; }
+    | postfix "(" args ")"                  { $$ = expr_new(E_CALL, L(@1)); $$->u.call.fn = $1; $$->u.call.args = $3; }
     ;
 
 args

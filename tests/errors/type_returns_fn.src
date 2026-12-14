@@ -1,0 +1,6 @@
+// functions cannot return functions
+int(int) make_adder(int n) {
+    return (int x) => x + 1;
+}
+
+int main() { return 0; }

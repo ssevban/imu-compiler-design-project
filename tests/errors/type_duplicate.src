@@ -1,0 +1,5 @@
+int f(int a) { return a; }
+int f(int b) { return b; }
+int print_int(int x) { return x; }
+
+int main() { return 0; }

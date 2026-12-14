@@ -1,0 +1,2 @@
+tests/errors/type_duplicate.src:2:5: error: 'f' is already defined at line 1
+tests/errors/type_duplicate.src:3:5: error: 'print_int' is a built-in and cannot be redefined
