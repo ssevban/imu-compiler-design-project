@@ -1,0 +1,4 @@
+int a = 007;
+int b = 4294967296;
+int c = 9lives;
+int main() { return 0; }

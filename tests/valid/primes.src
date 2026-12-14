@@ -1,0 +1,52 @@
+// a longer program: primes, collatz, gcd/lcm, fast power, higher-order fold
+bool divides(int d, int n) { return n - n / d * d == 0; }
+
+bool is_prime_from(int d, int n) {
+    if (d * d > n) { return true; }
+    if (divides(d, n)) { return false; }
+    return is_prime_from(d + 1, n);
+}
+
+bool is_prime(int n) { return n >= 2 && is_prime_from(2, n); }
+
+int count_primes(int n) {
+    if (n < 2) { return 0; }
+    return (is_prime(n) ? 1 : 0) + count_primes(n - 1);
+}
+
+int print_primes(int from, int to_) {
+    if (from > to_) { return 0; }
+    if (is_prime(from)) { print_int(from); }
+    return print_primes(from + 1, to_);
+}
+
+int collatz_steps(int n) {
+    if (n == 1) { return 0; }
+    if (divides(2, n)) { return 1 + collatz_steps(n / 2); }
+    return 1 + collatz_steps(3 * n + 1);
+}
+
+int gcd(int a, int b) { return b == 0 ? a : gcd(b, a % b); }
+int lcm(int a, int b) { return a / gcd(a, b) * b; }
+
+int power(int base, int e) {
+    if (e == 0) { return 1; }
+    int half = power(base, e / 2);
+    return divides(2, e) ? half * half : half * half * base;
+}
+
+int fold_range(int(int, int) f, int acc, int lo, int hi) {
+    if (lo > hi) { return acc; }
+    return fold_range(f, f(acc, lo), lo + 1, hi);
+}
+
+int main() {
+    print_primes(1, 30);
+    print_int(count_primes(100));
+    print_int(collatz_steps(27));
+    print_int(lcm(12, 18));
+    print_int(power(2, 10));
+    print_int(power(3, 5));
+    print_int(fold_range((int a, int x) => a + x * x, 0, 1, 10));
+    return 0;
+}

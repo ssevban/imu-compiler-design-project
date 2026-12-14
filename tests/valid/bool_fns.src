@@ -1,0 +1,10 @@
+bool xor(bool a, bool b) { return a != b; }
+int apply_b(int(bool) f, bool b) { return f(b); }
+
+int main() {
+    print_bool(xor(true, false));
+    print_bool(xor(true, true) == false);
+    int r = apply_b(print_bool, false);
+    print_int(r);
+    return 0;
+}

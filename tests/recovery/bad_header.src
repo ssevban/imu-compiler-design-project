@@ -1,0 +1,9 @@
+// a broken parameter list does not hide errors in later functions
+int f(int a int b) {
+    return a;
+}
+
+int main() {
+    int x = ;
+    return 0;
+}

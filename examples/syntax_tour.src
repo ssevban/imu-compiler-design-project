@@ -1,0 +1,28 @@
+// every construct of the language, for --emit-ast
+int double(int x) { return x * 2; }
+
+int apply(int(int) f, int x) { return f(x); }
+
+int fact(int n) {
+    return n <= 1 ? 1 : n * fact(n - 1);
+}
+
+bool is_even(int n) { return n == 0 ? true : is_odd(n - 1); }
+bool is_odd(int n) { return n == 0 ? false : is_even(n - 1); }
+
+int main() {
+    int x = 5;
+    int y = apply(double, x);
+    int(int, int) add = (int a, int b) => a + b;
+    int(int) inc = (int n) => { return n + 1; };
+    bool ok = is_even(y) && (y != 0 || !true);
+    if (ok) {
+        print_int(inc(y % 3));
+    } else if (x > 100) {
+        print_int(0);
+    } else {
+        print_int(1);
+    }
+    print_int(ok ? add(1 + 2 * 3 - -4, y) : fact(3));
+    return 0;
+}

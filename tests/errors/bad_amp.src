@@ -1,0 +1,4 @@
+int main() {
+    print_bool(true & false);
+    return 0;
+}

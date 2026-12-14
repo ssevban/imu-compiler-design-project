@@ -1,0 +1,12 @@
+int x = 10;
+int double(int x) { return x * 2; }
+
+int main() {
+    int y = x;
+    {
+        int x = double(y);
+        int(int) inc = (int x) => x + 1;
+        print_int(inc(x) + y);
+    }
+    return 0;
+}

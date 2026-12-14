@@ -1,0 +1,5 @@
+_build/
+build/
+fplc
+.DS_Store
+CLAUDE.md

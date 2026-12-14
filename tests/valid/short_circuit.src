@@ -1,0 +1,12 @@
+// boom(0) divides by zero (and would print 99 first), so it must never be evaluated here
+bool boom(int x) {
+    print_int(99);
+    return 1 / x == 0;
+}
+
+int main() {
+    print_bool(false && boom(0));
+    print_bool(true || boom(0));
+    print_bool(true && 10 / 5 == 2);
+    return 0;
+}

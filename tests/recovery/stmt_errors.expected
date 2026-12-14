@@ -1,0 +1,3 @@
+tests/recovery/stmt_errors.src:3:16: error: syntax error near ';'
+tests/recovery/stmt_errors.src:5:18: error: syntax error near ')'
+tests/recovery/stmt_errors.src:6:15: error: syntax error near 'y', expected ';'

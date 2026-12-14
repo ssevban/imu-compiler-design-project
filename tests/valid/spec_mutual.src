@@ -1,0 +1,7 @@
+bool is_even(int n) { return n == 0 ? true : is_odd(n - 1); }
+bool is_odd(int n) { return n == 0 ? false : is_even(n - 1); }
+
+int main() {
+    print_bool(is_even(10));
+    return 0;
+}

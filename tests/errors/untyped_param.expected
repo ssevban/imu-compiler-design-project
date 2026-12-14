@@ -1,0 +1,1 @@
+tests/errors/untyped_param.src:1:12: error: syntax error near 'x', expected 'int', 'bool' or ')'

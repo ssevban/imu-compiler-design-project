@@ -1,0 +1,2 @@
+tests/recovery/two_funcs.src:3:15: error: syntax error near ';'
+tests/recovery/two_funcs.src:7:19: error: syntax error near ';', expected ')'

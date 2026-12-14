@@ -1,0 +1,9 @@
+// lexer and parser errors together; the repaired '&' does not cause a second error
+int main() {
+    bool ok = true & false;
+    int n = 0123;
+    if (n > ) { return 1; }
+    return 0
+}
+
+int h() { return 7; }

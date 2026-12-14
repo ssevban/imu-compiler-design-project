@@ -1,0 +1,1 @@
+tests/errors/missing_rparen.src:4:24: error: syntax error near ';', expected ')'

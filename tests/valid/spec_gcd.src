@@ -1,0 +1,11 @@
+int gcd(int a, int b) { return b == 0 ? a : gcd(b, a % b); }
+
+int main() {
+    int x = gcd(48, 18);
+    {
+        int x = 2 * gcd(48, 18);
+        print_int(x);
+        print_bool(x != 0 && 100 / x > 5);
+    }
+    return 0;
+}

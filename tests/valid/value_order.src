@@ -1,0 +1,10 @@
+// values run once, in dependency order: a before b, b before c (c reaches b through get_b)
+int b = a + 1;
+int a = print_int(7) + 10;
+int get_b(int u) { return b; }
+int c = get_b(0) * 2;
+
+int main() {
+    print_int(c);
+    return 0;
+}

@@ -1,0 +1,1 @@
+tests/errors/missing_semi.src:3:5: error: syntax error near 'return', expected ';'

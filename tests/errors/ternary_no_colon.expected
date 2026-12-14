@@ -1,0 +1,1 @@
+tests/errors/ternary_no_colon.src:3:24: error: syntax error near ')', expected ':'

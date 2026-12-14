@@ -1,0 +1,1 @@
+tests/errors/bad_char.src:2:15: error: unexpected character '@'

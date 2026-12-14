@@ -1,0 +1,5 @@
+// comparisons do not chain: a < b < c is rejected
+int main() {
+    print_bool(1 < 2 < 3);
+    return 0;
+}

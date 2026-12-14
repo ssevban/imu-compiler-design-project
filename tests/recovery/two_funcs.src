@@ -1,0 +1,13 @@
+// one error in each function, both reported
+int f(int a) {
+    return a +;
+}
+
+int g(int b) {
+    int c = (b * 2;
+    return c;
+}
+
+int main() {
+    return f(1) + g(2);
+}
