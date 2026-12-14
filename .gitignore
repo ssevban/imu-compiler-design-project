@@ -3,3 +3,4 @@ build/
 fplc
 .DS_Store
 CLAUDE.md
+llm/results/**/*.bin

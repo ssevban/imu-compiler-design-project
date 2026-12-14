@@ -1,0 +1,9 @@
+int count_from(bool(int) f, int i, int n) {
+    if (i > n) { return 0; }
+    return (f(i) ? 1 : 0) + count_from(f, i + 1, n);
+}
+int count_if(bool(int) f, int n) { return count_from(f, 1, n); }
+int main() {
+    print_int(count_if((int x) => x % 2 == 0, 10));
+    return 0;
+}

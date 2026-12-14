@@ -1,0 +1,1 @@
+Write a program with a function gcd that computes the greatest common divisor of two non-negative integers using Euclid's algorithm. The program prints gcd 1071 462.

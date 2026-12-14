@@ -1,0 +1,1 @@
+Write a function count_true that takes three booleans and returns how many of them are true, written as a sum of three conditional expressions. The program prints count_true true false true.

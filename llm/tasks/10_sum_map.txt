@@ -1,0 +1,1 @@
+Write a program with a function sum_map that takes a function f from int to int and an integer n, and returns f 1 + f 2 + ... + f n. Use it to print the sum of squares from 1 to 10, then on the next line the sum of cubes from 1 to 10.

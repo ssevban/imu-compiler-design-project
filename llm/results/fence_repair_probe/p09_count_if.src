@@ -1,0 +1,13 @@
+```
+bool(int) is_even_fn = (int x) => x % 2 == 0;
+
+int count_if(bool(int) f, int n) {
+    if (n <= 0) { return 0; }
+    return (f(n) ? 1 : 0) + count_if(f, n - 1);
+}
+
+int main() {
+    print_int(count_if(is_even_fn, 10));
+    return 0;
+}
+```

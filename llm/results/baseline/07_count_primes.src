@@ -1,0 +1,14 @@
+bool has_divisor(int n, int d) {
+    return d * d > n ? false : (n % d == 0 ? true : has_divisor(n, d + 1));
+}
+bool is_prime(int n) {
+    return n < 2 ? false : !has_divisor(n, 2);
+}
+int count_primes(int i, int acc) {
+    if (i >= 100) { return acc; }
+    return count_primes(i + 1, acc + (is_prime(i) ? 1 : 0));
+}
+int main() {
+    print_int(count_primes(0, 0));
+    return 0;
+}

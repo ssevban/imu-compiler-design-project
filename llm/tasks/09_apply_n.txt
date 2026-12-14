@@ -1,0 +1,1 @@
+Write a program with a function apply_n that takes a function f from int to int, a count n and a start value x, and applies f to x exactly n times. Call apply_n with an anonymous function that doubles its argument, count 10 and start value 1, and print the result.

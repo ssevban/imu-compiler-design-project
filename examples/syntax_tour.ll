@@ -15,6 +15,7 @@ entry:
   ret i32 %r
 }
 
+@fpl.val.limit = internal global i32 0
 
 define internal i32 @fpl.double(i32 %arg.x) {
 entry:
@@ -117,36 +118,38 @@ div.4:
   %t.12 = call i32 @fpl.print_int(i32 %t.11)
   br label %join.3
 else.3:
-  %t.13 = icmp sgt i32 5, 100
-  br i1 %t.13, label %then.5, label %else.5
+  %t.13 = load i32, ptr @fpl.val.limit
+  %t.14 = icmp sgt i32 5, %t.13
+  br i1 %t.14, label %then.5, label %else.5
 then.5:
-  %t.14 = call i32 @fpl.print_int(i32 0)
+  %t.15 = call i32 @fpl.print_int(i32 0)
   br label %join.5
 else.5:
-  %t.15 = call i32 @fpl.print_int(i32 1)
+  %t.16 = call i32 @fpl.print_int(i32 1)
   br label %join.5
 join.5:
   br label %join.3
 join.3:
   br i1 %t.6, label %then.6, label %else.6
 then.6:
-  %t.16 = mul i32 2, 3
-  %t.17 = add i32 1, %t.16
-  %t.18 = sub i32 0, 4
-  %t.19 = sub i32 %t.17, %t.18
-  %t.20 = call i32 @fpl.lambda.1(i32 %t.19, i32 %t.1)
+  %t.17 = mul i32 2, 3
+  %t.18 = add i32 1, %t.17
+  %t.19 = sub i32 0, 4
+  %t.20 = sub i32 %t.18, %t.19
+  %t.21 = call i32 @fpl.lambda.1(i32 %t.20, i32 %t.1)
   br label %join.6
 else.6:
-  %t.21 = call i32 @fpl.fact(i32 3)
+  %t.22 = call i32 @fpl.fact(i32 3)
   br label %join.6
 join.6:
-  %t.22 = phi i32 [ %t.20, %then.6 ], [ %t.21, %else.6 ]
-  %t.23 = call i32 @fpl.print_int(i32 %t.22)
+  %t.23 = phi i32 [ %t.21, %then.6 ], [ %t.22, %else.6 ]
+  %t.24 = call i32 @fpl.print_int(i32 %t.23)
   ret i32 0
 }
 
 define i32 @main() {
 entry:
+  store i32 100, ptr @fpl.val.limit
   %t.1 = call i32 @fpl.main()
   ret i32 0
 }

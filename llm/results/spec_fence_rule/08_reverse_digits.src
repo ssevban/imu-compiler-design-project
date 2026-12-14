@@ -1,0 +1,3 @@
+int rev_acc(int n, int acc) { return n == 0 ? acc : rev_acc(n / 10, acc * 10 + n % 10); }
+int reverse_digits(int n) { return rev_acc(n, 0); }
+int main() { print_int(reverse_digits(12345)); return 0; }

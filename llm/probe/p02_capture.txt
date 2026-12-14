@@ -1,0 +1,1 @@
+Write a function sum_map that takes a function f from int to int and an integer n and returns f 1 + f 2 + ... + f n. Then write a function sum_plus_k that takes k and n and returns the sum of (i*i + k) for i from 1 to n, using sum_map. The program prints sum_plus_k 5 10.

@@ -1,0 +1,7 @@
+int add(int a, int b) { return a + b; }
+int apply_twice(int(int) f, int x) { return f(f(x)); }
+int main() {
+    int(int) add3 = (int y) => add(3, y);
+    print_int(apply_twice(add3, 10));
+    return 0;
+}

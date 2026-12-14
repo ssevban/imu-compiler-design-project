@@ -1,0 +1,1 @@
+Write a function abs that returns the absolute value of an integer. The program prints abs applied to -7, then on the next line abs applied to 3.

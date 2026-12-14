@@ -1,0 +1,8 @@
+int apply_n(int(int) f, int n, int x) {
+    if (n == 0) { return x; }
+    return apply_n(f, n - 1, f(x));
+}
+int main() {
+    print_int(apply_n((int y) => y * 2, 10, 1));
+    return 0;
+}

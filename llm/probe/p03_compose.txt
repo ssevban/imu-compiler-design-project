@@ -1,0 +1,1 @@
+Write a function compose that combines two functions f and g from int to int into their composition (f after g). Use it to print the result of applying the composition of a doubling function after an increment function to 5.

@@ -1,0 +1,11 @@
+task	raw_compiles	first	first_error	repair
+01_gcd	yes	OK		-
+02_fib	no	OK		-
+03_is_prime	yes	OK		-
+04_power	no	OK		-
+05_sum_digits	no	OK		-
+06_collatz	no	OK		-
+07_count_primes	no	OK		-
+08_reverse_digits	yes	OK		-
+09_apply_n	no	OK		-
+10_sum_map	no	OK		-

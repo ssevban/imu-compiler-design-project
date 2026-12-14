@@ -1,0 +1,1 @@
+Write a function count_if that takes a predicate f from int to bool and an integer n, and counts the integers i from 1 to n for which f i is true. Use it with an anonymous function that tests whether a number is even to print the count for n = 10.

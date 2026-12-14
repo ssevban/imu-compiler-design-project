@@ -1,0 +1,1 @@
+Write a program whose main function defines a local helper function square (a function value stored in a local variable), and prints square 9 + square 4.

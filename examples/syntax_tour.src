@@ -1,4 +1,6 @@
 // every construct of the language, for --emit-ast
+int limit = 100;
+
 int double(int x) { return x * 2; }
 
 int apply(int(int) f, int x) { return f(x); }
@@ -18,7 +20,7 @@ int main() {
     bool ok = is_even(y) && (y != 0 || !true);
     if (ok) {
         print_int(inc(y % 3));
-    } else if (x > 100) {
+    } else if (x > limit) {
         print_int(0);
     } else {
         print_int(1);

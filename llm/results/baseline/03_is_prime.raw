@@ -1,0 +1,13 @@
+```c
+bool divides_check(int n, int d) {
+    if (d * d > n) { return true; }
+    if (n % d == 0) { return false; }
+    return divides_check(n, d + 1);
+}
+bool is_prime(int n) { return divides_check(n, 2); }
+int main() {
+    print_bool(is_prime(97));
+    print_bool(is_prime(91));
+    return 0;
+}
+```

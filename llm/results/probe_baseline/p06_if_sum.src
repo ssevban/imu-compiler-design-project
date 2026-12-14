@@ -1,0 +1,7 @@
+int count_true(bool a, bool b, bool c) {
+    return (a ? 1 : 0) + (b ? 1 : 0) + (c ? 1 : 0);
+}
+int main() {
+    print_int(count_true(true, false, true));
+    return 0;
+}

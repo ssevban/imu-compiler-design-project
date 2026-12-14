@@ -1,0 +1,1 @@
+Write a program with a function reverse_digits that reverses the decimal digits of a positive integer. The program prints reverse_digits 12345.

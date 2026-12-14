@@ -1,0 +1,1 @@
+Write a program with a function sum_digits that returns the sum of the decimal digits of a non-negative integer. The program prints sum_digits 98765.

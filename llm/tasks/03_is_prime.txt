@@ -1,0 +1,1 @@
+Write a program with a function is_prime that returns whether an integer n >= 2 is prime, by trial division. The program prints is_prime 97, then on the next line is_prime 91.

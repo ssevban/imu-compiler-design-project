@@ -1,0 +1,11 @@
+bool has_divisor(int n, int d) {
+    if (d * d > n) { return false; }
+    if (n % d == 0) { return true; }
+    return has_divisor(n, d + 1);
+}
+bool is_prime(int n) { return !has_divisor(n, 2); }
+int main() {
+    print_bool(is_prime(97));
+    print_bool(is_prime(91));
+    return 0;
+}

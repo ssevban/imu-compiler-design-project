@@ -1,0 +1,11 @@
+int sum_map(int(int) f, int n) {
+    if (n <= 0) { return 0; }
+    return f(n) + sum_map(f, n - 1);
+}
+int main() {
+    int(int) sq = (int x) => x * x;
+    int(int) cube = (int x) => x * x * x;
+    print_int(sum_map(sq, 10));
+    print_int(sum_map(cube, 10));
+    return 0;
+}

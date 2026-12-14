@@ -1,0 +1,15 @@
+int double(int x) { return x * 2; }
+int square(int x) { return x * x; }
+int pick(bool big, int x) { return (big ? square : double)(x); }
+int compose_apply(int(int) f, int(int) g, int x) { return f(g(x)); }
+int(int) twice_value = double;
+
+int main() {
+    print_int(pick(true, 5));
+    print_int(pick(false, 5));
+    print_int(compose_apply(square, double, 3));
+    int(int) h = (int n) => n - 1;
+    print_int(compose_apply(h, twice_value, 10));
+    print_int(twice_value(21));
+    return 0;
+}

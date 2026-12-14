@@ -1,0 +1,5 @@
+int count(int i, int acc) {
+    if (i > 100) { return acc; }
+    return count(i + 1, (i % 3 == 0 || i % 5 == 0) ? acc + 1 : acc);
+}
+int main() { print_int(count(1, 0)); return 0; }

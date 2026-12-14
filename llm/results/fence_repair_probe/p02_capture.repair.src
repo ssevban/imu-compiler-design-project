@@ -1,0 +1,20 @@
+```
+// sum_map(f, n) = f(1) + f(2) + ... + f(n)
+int sq(int i) { return i * i; }
+
+int sum_map(int(int) f, int n) {
+    if (n <= 0) { return 0; }
+    return f(n) + sum_map(f, n - 1);
+}
+
+// sum of (i*i + k) for i in 1..n = sum of i*i + k*n
+// (a lambda cannot capture k, so k is added outside sum_map)
+int sum_plus_k(int k, int n) {
+    return sum_map(sq, n) + k * n;
+}
+
+int main() {
+    print_int(sum_plus_k(5, 10));
+    return 0;
+}
+```

@@ -1,0 +1,1 @@
+Write a program with a function collatz_steps that counts how many steps the Collatz process needs to reach 1 (if n is even, n becomes n/2, otherwise 3n+1). The program prints collatz_steps 27.

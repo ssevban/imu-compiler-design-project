@@ -1,0 +1,6 @@
+int abs(int x) { return x < 0 ? -x : x; }
+int main() {
+    print_int(abs(-7));
+    print_int(abs(3));
+    return 0;
+}

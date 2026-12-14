@@ -1,0 +1,9 @@
+```
+int collatz_steps(int n) {
+    return n == 1 ? 0 : (n % 2 == 0 ? 1 + collatz_steps(n / 2) : 1 + collatz_steps(3 * n + 1));
+}
+int main() {
+    print_int(collatz_steps(27));
+    return 0;
+}
+```

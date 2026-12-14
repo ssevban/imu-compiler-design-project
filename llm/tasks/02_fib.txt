@@ -1,0 +1,1 @@
+Write a program with a recursive function fib where fib 0 = 0, fib 1 = 1 and fib n = fib (n-1) + fib (n-2). The program prints fib 20.

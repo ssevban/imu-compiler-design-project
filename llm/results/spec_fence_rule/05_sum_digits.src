@@ -1,0 +1,4 @@
+int sum_digits(int n) {
+    return n < 10 ? n : n % 10 + sum_digits(n / 10);
+}
+int main() { print_int(sum_digits(98765)); return 0; }

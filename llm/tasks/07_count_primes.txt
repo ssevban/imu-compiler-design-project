@@ -1,0 +1,1 @@
+Write a program that counts the prime numbers strictly less than 100 and prints the count.

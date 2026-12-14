@@ -1,0 +1,7 @@
+```
+int count(int n, int acc) {
+    if (n > 100) { return acc; }
+    return count(n + 1, (n % 3 == 0 || n % 5 == 0) ? acc + 1 : acc);
+}
+int main() { print_int(count(1, 0)); return 0; }
+```

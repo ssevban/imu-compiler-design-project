@@ -1,0 +1,5 @@
+```c
+bool is_even(int n) { return n % 2 == 0; }
+bool is_odd(int n) { return !is_even(n); }
+int main() { print_bool(is_odd(7)); return 0; }
+```

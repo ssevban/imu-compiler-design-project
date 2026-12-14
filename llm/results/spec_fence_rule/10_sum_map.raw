@@ -1,0 +1,11 @@
+```
+int sum_map(int(int) f, int n) {
+    if (n <= 0) { return 0; }
+    return f(n) + sum_map(f, n - 1);
+}
+int main() {
+    print_int(sum_map((int x) => x * x, 10));
+    print_int(sum_map((int x) => x * x * x, 10));
+    return 0;
+}
+```

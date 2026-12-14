@@ -1,0 +1,5 @@
+int main() {
+    int(int) square = (int x) => x * x;
+    print_int(square(9) + square(4));
+    return 0;
+}

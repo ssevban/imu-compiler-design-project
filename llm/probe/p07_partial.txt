@@ -1,0 +1,1 @@
+Write a function add that takes two integers and returns their sum, and a function apply_twice that takes a function f from int to int and a value x and returns f (f x). The program prints apply_twice applied to add partially applied to 3, and the value 10.

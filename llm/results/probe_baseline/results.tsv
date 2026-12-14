@@ -1,0 +1,11 @@
+task	raw_compiles	first	first_error	repair
+p01_modulo	no	OK		-
+p02_capture	no	OK		-
+p03_compose	no	OK		-
+p04_negative	no	OK		-
+p05_not	no	OK		-
+p06_if_sum	no	OK		-
+p07_partial	no	OK		-
+p08_print_loop	no	OK		-
+p09_count_if	no	OK		-
+p10_local_fun	no	OK		-

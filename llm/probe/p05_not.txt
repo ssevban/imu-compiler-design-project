@@ -1,0 +1,1 @@
+Write a function is_even, and a function is_odd defined as the logical negation of is_even. The program prints is_odd 7.

@@ -1,0 +1,1 @@
+Write a program that counts how many integers from 1 to 100 are divisible by 3 or by 5, using the remainder (modulo) operation, and prints the count.

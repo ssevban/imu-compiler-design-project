@@ -1,0 +1,16 @@
+bool has_factor(int n, int d) {
+    return d * d > n ? false : (n % d == 0 ? true : has_factor(n, d + 1));
+}
+
+bool is_prime(int n) {
+    return n < 2 ? false : !has_factor(n, 2);
+}
+
+int count_primes(int i, int acc) {
+    return i >= 100 ? acc : count_primes(i + 1, is_prime(i) ? acc + 1 : acc);
+}
+
+int main() {
+    print_int(count_primes(0, 0));
+    return 0;
+}

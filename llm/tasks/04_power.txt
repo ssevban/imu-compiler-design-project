@@ -1,0 +1,1 @@
+Write a program with a function power that computes base raised to a non-negative exponent. The program prints power 3 13.
