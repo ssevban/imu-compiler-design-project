@@ -1,0 +1,16 @@
+// a parameter or local with the same name as a global constant hides it; this is not a dependency cycle
+int n = sq(3);
+int x = f(1);
+
+int sq(int n) { return n * n; }
+
+int f(int a) {
+    int x = a + 1;
+    return x * 10;
+}
+
+int main() {
+    print_int(n);
+    print_int(x);
+    return 0;
+}

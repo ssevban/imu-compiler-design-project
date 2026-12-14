@@ -106,8 +106,9 @@ Scoping and definitions:
   (main's return value is ignored).
 - `if` without `else`, or a branch without `return`, runs for its effects and continues after it.
 - Any compile error: `file:line:col: error: message` on stderr, exit code 1, no output file.
-  Syntax errors are recovered at `;` (the role of `in`), `{`/`}` (block start and end, the role of
-  `then`), `)` and end of input, so independent errors are reported in one run.
+  Syntax errors are recovered at `;` (the role of `in`), `}` (end of a block), `)`, a type keyword
+  starting the next top-level definition (the role of `let`) and end of input, so independent errors
+  are reported in one run. Expressions may nest at most 1000 levels deep.
 
 ## 6. Examples
 

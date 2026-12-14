@@ -1,0 +1,5 @@
+// a global missing its ';' does not swallow the next function
+int limit = 10 +
+int f() { return 1; }
+int g() { return 2 +; }
+int main() { return f() + g(); }

@@ -7,7 +7,7 @@
 int yylex(void);
 void yyerror(const char *msg);
 extern char lex_text[64];
-extern Loc lex_last_error;
+extern int tokens_after_lex_error;
 
 Program *parse_result;
 
@@ -16,12 +16,22 @@ static Loc L(YYLTYPE p) {
     return l;
 }
 
+#define MAX_DEPTH 1000
+
+/* later passes recurse over the tree, so a bounded depth keeps them from overflowing the C stack */
+static Expr *nest(Expr *e, Expr *kid) {
+    if (kid && kid->depth + 1 > e->depth) e->depth = kid->depth + 1;
+    if (e->depth == MAX_DEPTH)
+        diag_error(e->loc, "expression is nested too deeply (more than %d levels)", MAX_DEPTH);
+    return e;
+}
+
 static Expr *binary(BinOp op, Expr *l, Expr *r, YYLTYPE p) {
     Expr *e = expr_new(E_BINARY, L(p));
     e->u.binary.op = op;
     e->u.binary.l = l;
     e->u.binary.r = r;
-    return e;
+    return nest(nest(e, l), r);
 }
 
 static int is_cmp(Expr *e, BinOp lo, BinOp hi) {
@@ -39,7 +49,7 @@ static Expr *unary(UnOp op, Expr *x, YYLTYPE p) {
     Expr *e = expr_new(E_UNARY, L(p));
     e->u.unary.op = op;
     e->u.unary.e = x;
-    return e;
+    return nest(e, x);
 }
 
 static int lambda_count;
@@ -94,8 +104,9 @@ item
     : type IDENT "(" params ")" block       { $$ = item_func($1, $2, $4, $6, L(@2)); }
     | type IDENT "=" expr ";"               { $$ = item_global($1, $2, $4, L(@2)); }
     | type IDENT "(" error ")" block        { $$ = item_func($1, $2, list_new(), $6, L(@2)); yyerrok; }
-    | error "}"                           { $$ = NULL; yyerrok; }
+    | error "}"                             { $$ = NULL; }
     | error ";"                             { $$ = NULL; yyerrok; }
+    | error                                 { $$ = NULL; }
     ;
 
 type
@@ -161,13 +172,13 @@ expr
     ;
 
 lambda
-    : "(" params ")" "=>" expr              { $$ = expr_new(E_LAMBDA, L(@1)); $$->u.lambda.params = $2; $$->u.lambda.body_expr = $5; $$->u.lambda.id = ++lambda_count; }
+    : "(" params ")" "=>" expr              { $$ = expr_new(E_LAMBDA, L(@1)); $$->u.lambda.params = $2; $$->u.lambda.body_expr = $5; $$->u.lambda.id = ++lambda_count; nest($$, $5); }
     | "(" params ")" "=>" block             { $$ = expr_new(E_LAMBDA, L(@1)); $$->u.lambda.params = $2; $$->u.lambda.body_block = $5; $$->u.lambda.id = ++lambda_count; }
     ;
 
 cond
     : or_expr                               { $$ = $1; }
-    | or_expr "?" expr ":" cond             { $$ = expr_new(E_COND, L(@2)); $$->u.cond.c = $1; $$->u.cond.t = $3; $$->u.cond.f = $5; }
+    | or_expr "?" expr ":" cond             { $$ = expr_new(E_COND, L(@2)); $$->u.cond.c = $1; $$->u.cond.t = $3; $$->u.cond.f = $5; nest(nest(nest($$, $1), $3), $5); }
     ;
 
 or_expr
@@ -215,7 +226,7 @@ unary
 
 postfix
     : primary                               { $$ = $1; }
-    | postfix "(" args ")"                  { $$ = expr_new(E_CALL, L(@1)); $$->u.call.fn = $1; $$->u.call.args = $3; }
+    | postfix "(" args ")"                  { $$ = expr_new(E_CALL, L(@1)); $$->u.call.fn = $1; $$->u.call.args = $3; nest($$, $1); for (int i = 0; i < $3->len; i++) nest($$, $3->items[i]); }
     ;
 
 args
@@ -250,7 +261,7 @@ static int yyreport_syntax_error(const yypcontext_t *ctx) {
     YYLTYPE *p = yypcontext_location(ctx);
     Loc loc = { p->first_line, p->first_column };
     /* a skipped bad character usually leaves a syntax error behind it: report only the first */
-    if (lex_last_error.line == loc.line && lex_last_error.col <= loc.col) return 0;
+    if (tokens_after_lex_error == 1) return 0;
     yysymbol_kind_t expected[4];
     int n = yypcontext_expected_tokens(ctx, expected, 4);
     char hint[160] = "";
@@ -269,6 +280,9 @@ static int yyreport_syntax_error(const yypcontext_t *ctx) {
     return 0;
 }
 
+/* with parse.error custom, Bison calls yyerror only when its stack is exhausted */
 void yyerror(const char *msg) {
-    (void)msg;
+    Loc loc = { yylloc.first_line, yylloc.first_column };
+    if (!strcmp(msg, "memory exhausted")) diag_error(loc, "program is nested too deeply");
+    else diag_error(loc, "%s", msg);
 }

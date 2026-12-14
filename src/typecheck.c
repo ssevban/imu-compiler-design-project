@@ -169,7 +169,7 @@ static Type *check_binary(Ctx *c, Scope *s, Expr *e) {
 }
 
 static const char *callee_name(Expr *fn) {
-    return fn->kind == E_VAR ? xsprintf("'%s'", fn->u.name) : "this function";
+    return fn->kind == E_VAR ? xsprintf("'%s'", fn->u.name) : "the called expression";
 }
 
 static Type *check_call(Ctx *c, Scope *s, Expr *e) {
@@ -345,57 +345,89 @@ static int list_has(List *l, void *x) {
     return 0;
 }
 
-static void deps_stmt(Deps *d, Stmt *st);
+/* names bound by parameters and local declarations, which hide globals of the same name */
+typedef struct Bound {
+    const char *name;
+    struct Bound *next;
+} Bound;
 
-/* local names can shadow globals; a shadowed global is still counted, which is only conservative */
-static void deps_expr(Deps *d, Expr *e) {
+static Bound *bound_add(Bound *b, const char *name) {
+    Bound *n = xmalloc(sizeof(Bound));
+    n->name = name;
+    n->next = b;
+    return n;
+}
+
+static int is_bound(Bound *b, const char *name) {
+    for (; b; b = b->next)
+        if (!strcmp(b->name, name)) return 1;
+    return 0;
+}
+
+static Bound *bound_params(Bound *b, List *params) {
+    for (int i = 0; i < params->len; i++) b = bound_add(b, ((Param *)params->items[i])->name);
+    return b;
+}
+
+static Bound *deps_stmt(Deps *d, Bound *b, Stmt *st);
+
+static void deps_expr(Deps *d, Bound *b, Expr *e) {
     switch (e->kind) {
     case E_INT: case E_BOOL: return;
     case E_VAR: {
+        if (is_bound(b, e->u.name)) return;
         Item *it = find_global(d->prog, e->u.name);
         if (!it) return;
         if (it->kind == I_GLOBAL) {
             if (!list_has(&d->values, it)) list_push(&d->values, it);
         } else if (!list_has(&d->seen_fns, it)) {
             list_push(&d->seen_fns, it);
-            deps_stmt(d, it->body);
+            deps_stmt(d, bound_params(NULL, it->params), it->body);
         }
         return;
     }
-    case E_UNARY: deps_expr(d, e->u.unary.e); return;
-    case E_BINARY: deps_expr(d, e->u.binary.l); deps_expr(d, e->u.binary.r); return;
-    case E_COND: deps_expr(d, e->u.cond.c); deps_expr(d, e->u.cond.t); deps_expr(d, e->u.cond.f); return;
+    case E_UNARY: deps_expr(d, b, e->u.unary.e); return;
+    case E_BINARY: deps_expr(d, b, e->u.binary.l); deps_expr(d, b, e->u.binary.r); return;
+    case E_COND: deps_expr(d, b, e->u.cond.c); deps_expr(d, b, e->u.cond.t); deps_expr(d, b, e->u.cond.f); return;
     case E_CALL:
-        deps_expr(d, e->u.call.fn);
-        for (int i = 0; i < e->u.call.args->len; i++) deps_expr(d, e->u.call.args->items[i]);
+        deps_expr(d, b, e->u.call.fn);
+        for (int i = 0; i < e->u.call.args->len; i++) deps_expr(d, b, e->u.call.args->items[i]);
         return;
-    case E_LAMBDA:
-        if (e->u.lambda.body_expr) deps_expr(d, e->u.lambda.body_expr);
-        else deps_stmt(d, e->u.lambda.body_block);
+    case E_LAMBDA: {
+        Bound *lb = bound_params(NULL, e->u.lambda.params);
+        if (e->u.lambda.body_expr) deps_expr(d, lb, e->u.lambda.body_expr);
+        else deps_stmt(d, lb, e->u.lambda.body_block);
         return;
+    }
     }
 }
 
-static void deps_stmt(Deps *d, Stmt *st) {
+/* returns the bound names visible after the statement */
+static Bound *deps_stmt(Deps *d, Bound *b, Stmt *st) {
     switch (st->kind) {
-    case S_DECL: deps_expr(d, st->u.decl.init); return;
-    case S_RETURN: deps_expr(d, st->u.ret); return;
+    case S_DECL:
+        deps_expr(d, b, st->u.decl.init);
+        return bound_add(b, st->u.decl.name);
+    case S_RETURN: deps_expr(d, b, st->u.ret); return b;
     case S_IF:
-        deps_expr(d, st->u.if_.c);
-        deps_stmt(d, st->u.if_.then_b);
-        if (st->u.if_.else_b) deps_stmt(d, st->u.if_.else_b);
-        return;
-    case S_BLOCK:
-        for (int i = 0; i < st->u.block->len; i++) deps_stmt(d, st->u.block->items[i]);
-        return;
-    case S_EXPR: deps_expr(d, st->u.expr); return;
+        deps_expr(d, b, st->u.if_.c);
+        deps_stmt(d, b, st->u.if_.then_b);
+        if (st->u.if_.else_b) deps_stmt(d, b, st->u.if_.else_b);
+        return b;
+    case S_BLOCK: {
+        Bound *inner = b;
+        for (int i = 0; i < st->u.block->len; i++) inner = deps_stmt(d, inner, st->u.block->items[i]);
+        return b;
     }
+    case S_EXPR: deps_expr(d, b, st->u.expr); return b;
+    }
+    return b;
 }
 
 static List *global_deps(Program *p, Item *g) {
     Deps *d = xmalloc(sizeof(Deps));
     d->prog = p;
-    deps_expr(d, g->init);
+    deps_expr(d, NULL, g->init);
     return &d->values;
 }
 

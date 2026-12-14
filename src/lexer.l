@@ -9,7 +9,8 @@
 static int line = 1;
 static int col = 1;
 char lex_text[64];
-Loc lex_last_error;
+int tokens_after_lex_error = 1000;
+#define YY_DECL static int raw_lex(void)
 
 #define YY_USER_ACTION                                       \
     yylloc.first_line = yylloc.last_line = line;             \
@@ -21,7 +22,7 @@ Loc lex_last_error;
 static void lex_error(const char *msg) {
     Loc loc = { yylloc.first_line, yylloc.first_column };
     diag_error(loc, "%s", msg);
-    lex_last_error = loc;
+    tokens_after_lex_error = 0;
 }
 %}
 
@@ -104,3 +105,9 @@ IDCHAR  [A-Za-z0-9_]
                         }
 
 %%
+
+int yylex(void) {
+    int t = raw_lex();
+    tokens_after_lex_error++;
+    return t;
+}

@@ -37,6 +37,7 @@ struct Expr {
     Loc loc;
     Type *type;            /* filled in by the type checker */
     int parens;
+    int depth;
     union {
         long ival;
         int bval;
