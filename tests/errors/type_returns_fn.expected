@@ -1,1 +1,1 @@
-tests/errors/type_returns_fn.src:2:10: error: function 'make_adder' cannot return a function
+tests/errors/type_returns_fn.imu:2:10: error: function 'make_adder' cannot return a function

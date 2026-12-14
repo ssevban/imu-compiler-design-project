@@ -1,1 +1,1 @@
-tests/errors/type_capture.src:5:33: error: lambda cannot use 'k' from the enclosing function (closures are not supported)
+tests/errors/type_capture.imu:5:33: error: lambda cannot use 'k' from the enclosing function (closures are not supported)

@@ -1,2 +1,2 @@
-tests/errors/type_main_params.src:1:6: error: 'main' cannot have parameters
-tests/errors/type_main_params.src:1:6: error: 'main' must return int
+tests/errors/type_main_params.imu:1:6: error: 'main' cannot have parameters
+tests/errors/type_main_params.imu:1:6: error: 'main' must return int

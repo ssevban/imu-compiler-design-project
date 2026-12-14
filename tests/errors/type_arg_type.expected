@@ -1,1 +1,1 @@
-tests/errors/type_arg_type.src:6:21: error: argument 1 of 'apply' must be int(int), found bool(bool)
+tests/errors/type_arg_type.imu:6:21: error: argument 1 of 'apply' must be int(int), found bool(bool)

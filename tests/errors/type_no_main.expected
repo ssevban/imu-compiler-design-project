@@ -1,1 +1,1 @@
-tests/errors/type_no_main.src:1:1: error: program has no 'int main()' function
+tests/errors/type_no_main.imu:1:1: error: program has no 'int main()' function

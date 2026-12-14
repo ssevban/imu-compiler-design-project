@@ -1,2 +1,2 @@
-tests/recovery/bad_header.src:2:13: error: syntax error near 'int', expected ')'
-tests/recovery/bad_header.src:7:13: error: syntax error near ';'
+tests/recovery/bad_header.imu:2:13: error: syntax error near 'int', expected ')'
+tests/recovery/bad_header.imu:7:13: error: syntax error near ';'

@@ -1,1 +1,1 @@
-tests/errors/assign.src:4:7: error: cannot assign to 'x': variables are immutable, declare a new variable instead
+tests/errors/assign.imu:4:7: error: cannot assign to 'x': variables are immutable, declare a new variable instead

@@ -1,1 +1,1 @@
-tests/errors/too_deep.src:1:4019: error: expression is nested too deeply (more than 1000 levels)
+tests/errors/too_deep.imu:1:4019: error: expression is nested too deeply (more than 1000 levels)

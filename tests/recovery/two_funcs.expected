@@ -1,2 +1,2 @@
-tests/recovery/two_funcs.src:3:15: error: syntax error near ';'
-tests/recovery/two_funcs.src:7:19: error: syntax error near ';', expected ')'
+tests/recovery/two_funcs.imu:3:15: error: syntax error near ';'
+tests/recovery/two_funcs.imu:7:19: error: syntax error near ';', expected ')'

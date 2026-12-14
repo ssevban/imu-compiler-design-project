@@ -1,1 +1,1 @@
-tests/errors/type_ternary.src:3:21: error: branches of '?:' have different types: int and bool
+tests/errors/type_ternary.imu:3:21: error: branches of '?:' have different types: int and bool

@@ -33,17 +33,17 @@ for t in "$TASKS"/*.txt; do
   name=$(basename "$t" .txt)
   exp=$TASKS/$name.expected
   b=$OUT/$name
-  cp "$SRC/$name.raw" "$b.src"
-  r1=$(evaluate "$b.src" "$b" "$exp")
+  cp "$SRC/$name.raw" "$b.imu"
+  r1=$(evaluate "$b.imu" "$b" "$exp")
   n=$(grep -c ': error: ' "$b.err")
   r2=-
   if [ "$r1" = COMPILE ]; then
     { cat "$SRC/$name.prompt"; echo
-      echo "Your previous program:"; echo "<program>"; cat "$b.src"; echo "</program>"; echo
+      echo "Your previous program:"; echo "<program>"; cat "$b.imu"; echo "</program>"; echo
       echo "The compiler reported:"; echo "<errors>"; cat "$b.err"; echo "</errors>"; echo
       echo "Fix the program. Reply with only the corrected source code."; } > "$b.repair.prompt"
-    ask < "$b.repair.prompt" > "$b.repair.src"
-    r2=$(evaluate "$b.repair.src" "$b.repair" "$exp")
+    ask < "$b.repair.prompt" > "$b.repair.imu"
+    r2=$(evaluate "$b.repair.imu" "$b.repair" "$exp")
   fi
   printf '%s\t%s\t%s\t%s\n' "$name" "$r1" "$n" "$r2" | tee -a "$OUT/results.tsv"
 done

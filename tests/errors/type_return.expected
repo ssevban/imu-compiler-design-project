@@ -1,1 +1,1 @@
-tests/errors/type_return.src:2:12: error: 'is_zero' must return bool, found int
+tests/errors/type_return.imu:2:12: error: 'is_zero' must return bool, found int

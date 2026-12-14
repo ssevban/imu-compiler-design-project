@@ -1,2 +1,2 @@
-tests/recovery/type_cascade.src:3:13: error: operand of '+' must be int, found bool
-tests/recovery/type_cascade.src:5:19: error: use of undeclared name 'undefined_name'
+tests/recovery/type_cascade.imu:3:13: error: operand of '+' must be int, found bool
+tests/recovery/type_cascade.imu:5:19: error: use of undeclared name 'undefined_name'

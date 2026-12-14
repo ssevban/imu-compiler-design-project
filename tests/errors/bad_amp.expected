@@ -1,1 +1,1 @@
-tests/errors/bad_amp.src:2:21: error: unexpected '&', did you mean '&&'?
+tests/errors/bad_amp.imu:2:21: error: unexpected '&', did you mean '&&'?

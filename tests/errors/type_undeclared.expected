@@ -1,1 +1,1 @@
-tests/errors/type_undeclared.src:3:19: error: use of undeclared name 'b'
+tests/errors/type_undeclared.imu:3:19: error: use of undeclared name 'b'

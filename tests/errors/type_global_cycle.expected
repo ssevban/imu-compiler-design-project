@@ -1,1 +1,1 @@
-tests/errors/type_global_cycle.src:1:5: error: global 'a' depends on its own value
+tests/errors/type_global_cycle.imu:1:5: error: global 'a' depends on its own value

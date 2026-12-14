@@ -1,1 +1,1 @@
-tests/errors/type_arith.src:2:17: error: operand of '+' must be int, found bool
+tests/errors/type_arith.imu:2:17: error: operand of '+' must be int, found bool

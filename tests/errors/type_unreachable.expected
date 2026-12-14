@@ -1,1 +1,1 @@
-tests/errors/type_unreachable.src:3:5: error: unreachable code after return
+tests/errors/type_unreachable.imu:3:5: error: unreachable code after return

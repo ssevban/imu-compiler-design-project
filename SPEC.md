@@ -1,7 +1,7 @@
-# Language Specification
+# Imu Language Specification
 
 A small, strictly typed, purely functional language with C-like syntax: `int`, `bool` and
-function types, immutable variables, no loops. Source files use `.src`; the compiler is `fplc`.
+function types, immutable variables, no loops. Source files use `.imu`; the compiler is `fplc`.
 
 ## 1. Tokens
 

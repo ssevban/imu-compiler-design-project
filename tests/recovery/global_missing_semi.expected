@@ -1,2 +1,2 @@
-tests/recovery/global_missing_semi.src:3:1: error: syntax error near 'int'
-tests/recovery/global_missing_semi.src:4:21: error: syntax error near ';'
+tests/recovery/global_missing_semi.imu:3:1: error: syntax error near 'int'
+tests/recovery/global_missing_semi.imu:4:21: error: syntax error near ';'

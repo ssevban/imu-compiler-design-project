@@ -1,4 +1,4 @@
-tests/recovery/mixed.src:3:20: error: unexpected '&', did you mean '&&'?
-tests/recovery/mixed.src:4:13: error: integer literal cannot have a leading zero
-tests/recovery/mixed.src:5:13: error: syntax error near ')'
-tests/recovery/mixed.src:7:1: error: syntax error near '}', expected ';'
+tests/recovery/mixed.imu:3:20: error: unexpected '&', did you mean '&&'?
+tests/recovery/mixed.imu:4:13: error: integer literal cannot have a leading zero
+tests/recovery/mixed.imu:5:13: error: syntax error near ')'
+tests/recovery/mixed.imu:7:1: error: syntax error near '}', expected ';'

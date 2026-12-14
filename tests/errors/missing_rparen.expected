@@ -1,1 +1,1 @@
-tests/errors/missing_rparen.src:4:24: error: syntax error near ';', expected ')'
+tests/errors/missing_rparen.imu:4:24: error: syntax error near ';', expected ')'

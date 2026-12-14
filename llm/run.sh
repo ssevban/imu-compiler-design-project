@@ -49,18 +49,18 @@ for t in "$TASKS"/*.txt; do
     echo "Reply with only the program source code."; } > "$b.prompt"
   ask < "$b.prompt" > "$b.raw"
   if ./fplc "$b.raw" --check 2>/dev/null; then raw=yes; else raw=no; fi
-  extract "$b.raw" > "$b.src"
-  r1=$(evaluate "$b.src" "$b" "$exp")
+  extract "$b.raw" > "$b.imu"
+  r1=$(evaluate "$b.imu" "$b" "$exp")
   e1=$(head -1 "$b.err" | sed 's/^[^:]*:/:/')
   r2=-
   if [ "$r1" = COMPILE ]; then
     { cat "$b.prompt"; echo
-      echo "Your previous program:"; echo "<program>"; cat "$b.src"; echo "</program>"; echo
+      echo "Your previous program:"; echo "<program>"; cat "$b.imu"; echo "</program>"; echo
       echo "The compiler reported:"; echo "<errors>"; cat "$b.err"; echo "</errors>"; echo
       echo "Fix the program. Reply with only the corrected source code."; } > "$b.repair.prompt"
     ask < "$b.repair.prompt" > "$b.repair.raw"
-    extract "$b.repair.raw" > "$b.repair.src"
-    r2=$(evaluate "$b.repair.src" "$b.repair" "$exp")
+    extract "$b.repair.raw" > "$b.repair.imu"
+    r2=$(evaluate "$b.repair.imu" "$b.repair" "$exp")
   fi
   printf '%s\t%s\t%s\t%s\t%s\n' "$name" "$raw" "$r1" "$e1" "$r2" | tee -a "$OUT/results.tsv"
 done

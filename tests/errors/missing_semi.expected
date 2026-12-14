@@ -1,1 +1,1 @@
-tests/errors/missing_semi.src:3:5: error: syntax error near 'return', expected ';'
+tests/errors/missing_semi.imu:3:5: error: syntax error near 'return', expected ';'
