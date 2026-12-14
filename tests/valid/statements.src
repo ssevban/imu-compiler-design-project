@@ -1,0 +1,59 @@
+// early return, if without return (side effects only), else-if chains, block-bodied lambdas
+int classify(int n) {
+    if (n < 0) { return -1; }
+    if (n == 0) { return 0; }
+    return 1;
+}
+
+int grade(int score) {
+    if (score >= 90) {
+        return 4;
+    } else if (score >= 80) {
+        return 3;
+    } else if (score >= 70) {
+        return 2;
+    } else {
+        return 0;
+    }
+}
+
+int report(int n) {
+    if (n % 2 == 0) {
+        print_int(n);
+    }
+    int doubled = n * 2;
+    if (doubled > 10) {
+        print_bool(true);
+    } else {
+        print_bool(false);
+    }
+    return doubled;
+}
+
+int apply(int(int) f, int x) { return f(x); }
+
+int main() {
+    print_int(classify(-5));
+    print_int(classify(0));
+    print_int(classify(9));
+    print_int(grade(95) + grade(85) + grade(75) + grade(10));
+    print_int(report(4));
+    print_int(report(7));
+    int(int) clamp = (int v) => {
+        if (v > 100) { return 100; }
+        int w = v < 0 ? 0 : v;
+        return w;
+    };
+    print_int(apply(clamp, 150) + apply(clamp, -3) + apply(clamp, 42));
+    int x = 1;
+    {
+        int x = 2;
+        {
+            int x = x + 10;
+            print_int(x);
+        }
+        print_int(x);
+    }
+    print_int(x);
+    return 0;
+}

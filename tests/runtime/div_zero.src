@@ -1,0 +1,8 @@
+int safe_div(int a, int b) { return a / b; }
+
+int main() {
+    print_int(safe_div(10, 2));
+    print_int(safe_div(1, 0));
+    print_int(99);
+    return 0;
+}

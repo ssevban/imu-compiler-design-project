@@ -1,0 +1,6 @@
+int main() {
+    int zero = 3 - 3;
+    print_bool(true);
+    print_int(10 % zero);
+    return 0;
+}

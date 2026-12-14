@@ -4,6 +4,7 @@
 
 #include "ast.h"
 #include "diag.h"
+#include "codegen.h"
 #include "typecheck.h"
 
 extern FILE *yyin;
@@ -99,8 +100,13 @@ int main(int argc, char **argv) {
 
     List *order = typecheck(prog);
     if (diag_count() > 0) fail_with_diagnostics();
-    (void)order;
     if (mode == M_CHECK) return 0;
+
+    if (mode == M_LL) {
+        char *ll = codegen(prog, order);
+        write_output(out, ll, strlen(ll));
+        return 0;
+    }
 
     fprintf(stderr, "fplc: this mode is not implemented yet\n");
     return 1;

@@ -13,6 +13,47 @@ fail=0
 ok()  { pass=$((pass + 1)); echo "PASS $1"; }
 bad() { fail=$((fail + 1)); echo "FAIL $1${2:+: $2}"; }
 
+compile() {
+  ./fplc "$1" --emit-ll -o "$TMP/prog.ll" 2> "$TMP/cerr" || { echo "compile error: $(head -1 "$TMP/cerr")"; return 1; }
+  "$OPT" -passes=verify -disable-output "$TMP/prog.ll" 2> "$TMP/verr" || { echo "opt -verify: $(head -1 "$TMP/verr")"; return 1; }
+}
+
+# -O2 runs the same IR through LLVM's optimizer, which exploits undefined behaviour if the IR has any
+for src in tests/valid/*.src; do
+  exp=${src%.src}.expected
+  msg=$(compile "$src") || { bad "$src" "$msg"; continue; }
+  failed=""
+  for o in O0 O2; do
+    clang -w -$o "$TMP/prog.ll" runtime.c -o "$TMP/prog.$o" || { failed="clang -$o failed"; break; }
+    perl -e 'alarm 5; exec @ARGV' "$TMP/prog.$o" > "$TMP/out.$o" 2> "$TMP/err.$o"
+    code=$?
+    if [ $code -ne 0 ]; then failed="-$o exit $code: $(head -1 "$TMP/err.$o")"; break; fi
+    if ! cmp -s "$exp" "$TMP/out.$o"; then failed="-$o output differs"; diff "$exp" "$TMP/out.$o" | head -5; break; fi
+  done
+  if [ -n "$failed" ]; then bad "$src" "$failed"; else ok "$src"; fi
+done
+
+# runtime errors: nonzero exit, stderr equals .expected, stdout printed before the error equals .stdout
+for src in tests/runtime/*.src; do
+  msg=$(compile "$src") || { bad "$src" "$msg"; continue; }
+  clang -w "$TMP/prog.ll" runtime.c -o "$TMP/prog" || { bad "$src" "clang failed"; continue; }
+  perl -e 'alarm 5; exec @ARGV' "$TMP/prog" > "$TMP/out" 2> "$TMP/err"
+  code=$?
+  if [ $code -eq 0 ]; then bad "$src" "exit 0, expected an error"
+  elif ! cmp -s "${src%.src}.expected" "$TMP/err"; then bad "$src" "stderr differs: $(head -1 "$TMP/err")"
+  elif ! cmp -s "${src%.src}.stdout" "$TMP/out"; then bad "$src" "stdout differs"
+  else ok "$src"; fi
+done
+
+for src in examples/*.src; do
+  ll=${src%.src}.ll
+  if ./fplc "$src" --emit-ll -o "$ll" 2> "$TMP/cerr" && "$OPT" -passes=verify -disable-output "$ll" 2> "$TMP/verr"; then
+    ok "$ll regenerated and verified"
+  else
+    bad "$ll" "$(head -1 "$TMP/cerr" "$TMP/verr" | grep -v '^==' | head -1)"
+  fi
+done
+
 for dir in tests/errors tests/recovery; do
   for src in "$dir"/*.src; do
     [ -e "$src" ] || continue
