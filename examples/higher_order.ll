@@ -76,5 +76,5 @@ define i32 @main() {
 entry:
   store ptr @fpl.double, ptr @fpl.val.twice_value
   %t.1 = call i32 @fpl.main()
-  ret i32 %t.1
+  ret i32 0
 }

@@ -30,6 +30,10 @@ for src in tests/valid/*.src; do
     if [ $code -ne 0 ]; then failed="-$o exit $code: $(head -1 "$TMP/err.$o")"; break; fi
     if ! cmp -s "$exp" "$TMP/out.$o"; then failed="-$o output differs"; diff "$exp" "$TMP/out.$o" | head -5; break; fi
   done
+  if [ -z "$failed" ]; then
+    ./fplc "$src" --interp > "$TMP/out.interp" 2>&1
+    cmp -s "$exp" "$TMP/out.interp" || failed="reference interpreter output differs"
+  fi
   if [ -n "$failed" ]; then bad "$src" "$failed"; else ok "$src"; fi
 done
 
@@ -42,7 +46,12 @@ for src in tests/runtime/*.src; do
   if [ $code -eq 0 ]; then bad "$src" "exit 0, expected an error"
   elif ! cmp -s "${src%.src}.expected" "$TMP/err"; then bad "$src" "stderr differs: $(head -1 "$TMP/err")"
   elif ! cmp -s "${src%.src}.stdout" "$TMP/out"; then bad "$src" "stdout differs"
-  else ok "$src"; fi
+  else
+    ./fplc "$src" --interp > "$TMP/iout" 2> "$TMP/ierr"
+    if [ $? -eq 0 ] || ! cmp -s "${src%.src}.expected" "$TMP/ierr" || ! cmp -s "${src%.src}.stdout" "$TMP/iout"; then
+      bad "$src" "reference interpreter disagrees"
+    else ok "$src"; fi
+  fi
 done
 
 for src in examples/*.src; do

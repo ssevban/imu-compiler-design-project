@@ -148,5 +148,5 @@ join.6:
 define i32 @main() {
 entry:
   %t.1 = call i32 @fpl.main()
-  ret i32 %t.1
+  ret i32 0
 }

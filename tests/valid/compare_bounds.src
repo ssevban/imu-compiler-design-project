@@ -1,0 +1,13 @@
+// every comparison at, below and above its boundary; main's return value is not the exit code
+bool all(bool a, bool b, bool c) { return a && b && c; }
+
+int main() {
+    print_bool(all(3 <= 3, 2 <= 3, !(4 <= 3)));
+    print_bool(all(!(3 < 3), 2 < 3, !(4 < 3)));
+    print_bool(all(3 >= 3, !(2 >= 3), 4 >= 3));
+    print_bool(all(!(3 > 3), !(2 > 3), 4 > 3));
+    print_bool(all(3 == 3, !(2 == 3), true == true));
+    print_bool(all(!(3 != 3), 2 != 3, true != false));
+    print_bool(-2147483647 - 1 < 2147483647);
+    return 5;
+}

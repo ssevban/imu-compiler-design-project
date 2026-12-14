@@ -326,7 +326,8 @@ char *codegen(Program *p, List *value_order) {
     }
     char *r = fresh(&m);
     instr(&m, xsprintf("%s = call i32 @fpl.main()", r));
-    instr(&m, xsprintf("ret i32 %s", r));
+    /* a nonzero exit code means a runtime error in this language, so main's value is ignored */
+    instr(&m, "ret i32 0");
 
     buf_printf(&out, "%s", lifted.data);
     buf_printf(&out, "define i32 @main() {\nentry:\n%s}\n", mb.data);

@@ -4,7 +4,7 @@ CC ?= cc
 CFLAGS ?= -std=c11 -Wall -Wextra -O1 -g
 BUILD := build
 
-SRCS := src/main.c src/util.c src/diag.c src/ast.c src/typecheck.c src/codegen.c
+SRCS := src/main.c src/util.c src/diag.c src/ast.c src/typecheck.c src/codegen.c src/interp.c
 OBJS := $(SRCS:src/%.c=$(BUILD)/%.o) $(BUILD)/parser.tab.o $(BUILD)/lex.yy.o
 
 fplc: $(OBJS)

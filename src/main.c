@@ -5,6 +5,7 @@
 #include "ast.h"
 #include "diag.h"
 #include "codegen.h"
+#include "interp.h"
 #include "typecheck.h"
 
 extern FILE *yyin;
@@ -108,6 +109,5 @@ int main(int argc, char **argv) {
         return 0;
     }
 
-    fprintf(stderr, "fplc: this mode is not implemented yet\n");
-    return 1;
+    return interp(prog, order);
 }
