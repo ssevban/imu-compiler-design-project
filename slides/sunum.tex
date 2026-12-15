@@ -1,0 +1,382 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{fontspec,booktabs,tikz,etoolbox,array,listings}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\setsansfont[BoldFont={Helvetica Neue Bold}]{Helvetica Neue}
+\setmonofont[Scale=0.92]{Menlo}
+\newfontfamily\baslik[Path=fonts/,LetterSpace=-2]{ArchivoBlack-Regular.ttf}
+\definecolor{kirmizi}{HTML}{D7261E}
+\definecolor{siyah}{HTML}{111111}
+\definecolor{gri}{HTML}{8A8A8A}
+\definecolor{acik}{HTML}{EFEFED}
+\definecolor{acikkirmizi}{HTML}{FBE4E2}
+\setbeamercolor{normal text}{fg=siyah}
+\setbeamercolor{structure}{fg=kirmizi}
+\setbeamercolor{frametitle}{fg=siyah}
+\setbeamercolor{title}{fg=siyah}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\color{kirmizi}\rule[0.25ex]{0.45em}{0.45em}}
+\setbeamertemplate{enumerate item}{\color{kirmizi}\bfseries\insertenumlabel}
+\hyphenpenalty=10000\exhyphenpenalty=10000
+\newcommand{\bolumno}{\ifnum\value{section}>0 0\arabic{section}\fi}
+\newcommand{\notu}[1]{{\scriptsize\color{gri}#1\par}}
+\newcommand{\kod}[1]{\texttt{#1}}
+\setbeamersize{text margin left=3.1em,text margin right=1.8em}
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[siyah] (current page.north west) rectangle ([xshift=1.7em]current page.south west);
+    \ifnum\value{section}>0
+      \node[anchor=east,rotate=90,text=white,font=\bfseries\scriptsize] at ([xshift=0.85em,yshift=-1.2em]current page.north west) {\bolumno\hspace{0.6em}\MakeUppercase{\insertsectionhead}};
+    \fi
+    \node[anchor=south,text=white,font=\tiny] at ([xshift=0.85em,yshift=0.7em]current page.south west) {\insertframenumber};
+  \end{tikzpicture}}
+\setbeamertemplate{frametitle}{\vspace{0.9em}{\baslik\Large\insertframetitle}\par\vspace{0.05em}{\color{kirmizi}\rule{2.5em}{2pt}}\par\vspace{0.1em}}
+\setbeamertemplate{title page}{%
+  \vspace*{2.5em}{\color{kirmizi}\rule{3em}{3pt}}\par\vspace{1em}
+  {\baslik\fontsize{22}{26}\selectfont\inserttitle\par}\vspace{0.6em}{\large\insertsubtitle\par}\vfill
+  {\small\bfseries\insertauthor\par}\vspace{0.2em}{\footnotesize\insertinstitute\par}{\footnotesize\color{gri}\insertdate\par}\vspace{2em}}
+\setlength{\leftmargini}{1.1em}
+\setlength{\tabcolsep}{5pt}
+\AtBeginEnvironment{itemize}{\setlength{\itemsep}{0.3em}}
+\lstset{basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
+  commentstyle=\color{gri}, keywordstyle=\bfseries, morekeywords={int,bool,return,if,else,true,false},
+  morecomment=[l]{//}, aboveskip=0pt, belowskip=0pt, xleftmargin=0.4em,
+  backgroundcolor=\color{acik}, framexleftmargin=0.4em, frame=none}
+
+\title{Imu: LLVM IR'a Derlenen Küçük Bir Fonksiyonel Dil}
+\subtitle{C ile yazılmış derleyici (flex, Bison) ve LLM deneyi}
+\author{Sevban Bozaslan (23120205020)}
+\institute{BİL463 Derleyici Tasarımı · İstanbul Medeniyet Üniversitesi}
+\date{Aralık 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Dil}
+\begin{frame}[fragile]{Imu dili}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+\begin{lstlisting}
+int apply(int(int) f, int x) { return f(x); }
+
+int fact(int n) {
+    if (n <= 1) { return 1; }
+    return n * fact(n - 1);
+}
+
+int main() {
+    int x = fact(5);
+    print_int(apply((int y) => y + 1, x));
+    print_bool(x % 2 == 0 && x > 100);
+    {
+        int x = 7;
+        print_int(x > 5 ? x : -x);
+    }
+    return 0;
+}
+\end{lstlisting}
+      \notu{Çıktı 121, true, 7. Derleme \kod{./fplc p.imu --emit-ll -o p.ll} ve \kod{clang p.ll runtime.c}.}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \small
+      \begin{itemize}
+        \setlength{\itemsep}{0.15em}
+        \item Tipler \kod{int} (32 bit, wrap eder), \kod{bool} ve \kod{int(int, bool)} gibi fonksiyon tipleri. Tipler zorunlu.
+        \item Değişkenler değiştirilemez, atama ve döngü yok.
+        \item Değer döndüren \kod{if} \kod{c ? a : b} şeklinde. Komut olan \kod{if} ve erken \kod{return} de var.
+        \item Fonksiyon argüman olarak fonksiyon alır. Lambda dışarıdaki değişkeni kullanamaz, fonksiyon fonksiyon döndüremez.
+        \item Aynı blokta aynı ad iki kez tanımlanamaz, gölgeleme iç blokta yapılır.
+        \item Prototip gerekmez. Sıfıra bölme çalışma zamanında hata verip 1 ile çıkar.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Tasarım kararları}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}>{\bfseries\raggedright}p{0.19\linewidth}>{\raggedright}p{0.37\linewidth}>{\raggedright\arraybackslash}p{0.38\linewidth}@{}}
+    \toprule
+    Karar & Neden & Reddedilen alternatif \\
+    \midrule
+    C benzeri sözdizimi & C bilen insan ve C görmüş LLM programı ilk bakışta okur. \kod{let x = e1 in e2} yerine \kod{int x = e1;}, değer döndüren \kod{if} yerine \kod{?:} var. & ML tarzı (\kod{let ... in}) önce tamamen yazılıp test edildi, okunabilirlik yüzünden bırakıldı. \kod{\{def\} expr} grameri de belirsizdi. \\
+    Değişmez değişken, gölgeleme iç blokta & Her değişken tek bir SSA değeri olur, \kod{alloca} gerekmez. Aynı blokta yeniden tanım hatası C ile aynıdır. & Rust gibi aynı blokta yeniden tanıma izin vermek C kullanıcısını şaşırtır ve hatayı gizler. \\
+    Fonksiyon dönüşü ve closure yok & Lambda düz bir üst düzey fonksiyona dönüşür, fonksiyon değeri yalnızca \kod{ptr} olur. & Closure dönüşümü heap'te ortam yapısı ister. Fonksiyon döndürmenin anlamlı olduğu çoğu yerde capture da gerektiği için ikisi birlikte bırakıldı. \\
+    Zorunlu tip açıklaması & Tip denetimi tek geçişli ve yereldir. Hata mesajı hatanın olduğu satırı gösterir, imza insan ve LLM için belgedir. & Tip çıkarımı hata yerini uzaklaştırır ve spec de istemiyor. \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\section{Mimari}
+\begin{frame}{Derleyici hattı}
+  \centering
+  \begin{tikzpicture}[
+      font=\footnotesize, >={Stealth[length=5pt]}, line width=0.7pt,
+      kutu/.style={draw=siyah, rounded corners=1.5pt, align=center, inner sep=4pt, fill=acik, minimum height=3.0em},
+      veri/.style={align=center, inner sep=2pt}]
+    \node[veri] (src) {\kod{prog.imu}};
+    \node[kutu, right=0.32cm of src] (lex) {\textbf{Lexer}\\{\scriptsize\kod{lexer.l}, flex}};
+    \node[kutu, right=0.32cm of lex] (par) {\textbf{Parser + AST}\\{\scriptsize\kod{parser.y}, Bison LALR(1)}};
+    \node[kutu, right=0.32cm of par] (tc) {\textbf{Tip denetimi}\\{\scriptsize\kod{typecheck.c}}};
+    \node[kutu, right=0.32cm of tc] (cg) {\textbf{Kod üretimi}\\{\scriptsize\kod{codegen.c}}};
+    \node[veri, right=0.32cm of cg] (ll) {\kod{prog.ll}\\[-1pt]{\scriptsize clang + \kod{runtime.c}}};
+    \node[kutu, below=0.35cm of cg] (in) {\textbf{Referans yorumlayıcı}\\{\scriptsize\kod{interp.c}, test kâhini}};
+    \draw[->] (src) -- (lex); \draw[->] (lex) -- (par); \draw[->] (par) -- (tc); \draw[->] (tc) -- (cg); \draw[->] (cg) -- (ll);
+    \draw[->] (tc.south) |- (in.west);
+  \end{tikzpicture}
+  \par\vspace{0.4em}
+  \raggedright\small
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{itemize}
+        \setlength{\itemsep}{0.2em}
+        \item Lexer en uzun eşleşmeyi seçer, eşit uzunlukta önce yazılan kural kazanır. Bu yüzden \kod{intx} bir ad, \kod{int} bir anahtar kelimedir.
+        \item Lexer hatada durmaz. Tek \kod{\&} için hata basıp \kod{\&\&} döndürür, aynı yazım hatası ikinci kez raporlanmaz.
+        \item Öncelik her seviye ayrı bir gramer kuralı olarak yazıldı. Bison \kod{-Werror} ile 0 çakışmayla derleniyor.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{itemize}
+        \setlength{\itemsep}{0.2em}
+        \item Her aşama hatalarını \kod{diag.c}'de toplar. Hata varsa \kod{dosya:satır:sütun: error: ...} basılır, çıkış kodu 1 olur ve \kod{.ll} üretilmez.
+        \item AST'de yalnızca anlamlı düğümler var. Parantez ve ara gramer kuralları ağaca girmiyor.
+        \item Kaynak yaklaşık 2200 satır C. Bonus olarak \kod{--diagnostics=json} hataları tek bir JSON belgesi olarak veriyor.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Hata kurtarma ve tip denetimi}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.5\textwidth}
+      \textbf{Panik modu kurtarma}\par\vspace{0.2em}
+      \small
+      Bison yığını \kod{error}'u kabul eden bir duruma (\kod{stmt: error ";"}) kadar geri sarar, \kod{;} gelene kadar girdiyi atar ve devam eder.\par\vspace{0.3em}
+\begin{lstlisting}
+    int x = 1 +;
+    print_int(y *);
+    int z = y y;
+\end{lstlisting}
+      \vspace{0.15em}
+      {\ttfamily\scriptsize 3:16: error: syntax error near ';'\\
+      5:18: error: syntax error near ')'\\
+      6:15: error: syntax error near 'y', expected ';'\par}
+      \vspace{0.3em}
+      \footnotesize
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        Spec'teki senkron token & Imu'daki karşılığı \\
+        \midrule
+        \kod{in} & \kod{;} \\
+        \kod{then}, \kod{else} & \kod{)} ve \kod{\}} \\
+        \kod{let} & sonraki tanımın \kod{int}/\kod{bool}'u \\
+        \kod{)}, EOF & \kod{)}, EOF \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \textbf{Tip denetimi}\par\vspace{0.2em}
+      \small
+      \begin{itemize}
+        \setlength{\itemsep}{0.2em}
+        \item \kod{check\_expr(ctx, scope, e)} derslerdeki $\Gamma \vdash e : T$ kuralıdır. Kapsam aşağı iner, tip yukarı döner.
+        \item Kapsamlar iç içe bir zincir, ad içten dışa aranır.
+        \item Her ad tanımlandığı lambda derinliğini saklar. Daha dış derinlikteki ada erişim capture hatasıdır.
+        \item Hatalı ifadenin tipi her tiple uyumlu bir \emph{error} tipidir, hata zincirleme üretmez.
+        \item Her yolun \kod{return}'e ulaştığı denetlenir. İmzalar gövdelerden önce toplanır.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Kod üretimi}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.55\textwidth}
+      \footnotesize
+      \renewcommand{\arraystretch}{1.12}
+      \begin{tabular}{@{}>{\raggedright}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.6\linewidth}@{}}
+        \toprule
+        Imu & LLVM IR \\
+        \midrule
+        \kod{int}, \kod{bool}, fonksiyon & \kod{i32}, \kod{i1}, \kod{ptr} \\
+        \kod{+ - * < ==} & \kod{add}, \kod{sub}, \kod{mul}, \kod{icmp} (\kod{nsw} yok, wrap) \\
+        \kod{int x = e;} & komut yok, \kod{x} \kod{e}'nin SSA değerine bağlanır \\
+        \kod{c ? a : b} & \kod{br}, then/else/join blokları, \kod{phi} \\
+        \kod{a \&\& b}, \kod{a || b} & \kod{br} ve \kod{phi}, sağ taraf yalnızca gerekirse çalışır \\
+        \kod{if (c) \{...\}} & \kod{br} ve bloklar, \kod{phi} yok \\
+        \kod{a / b}, \kod{a \% b} & \kod{icmp eq b, 0} ile \kod{divzero} bloğu, sonra \kod{sdiv}/\kod{srem} \\
+        \kod{(int y) => ...} & ayrı fonksiyon \kod{@fpl.lambda.N} \\
+        global sabit & \kod{@fpl.val.x}, gerçek \kod{@main} içinde \kod{store} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+\begin{lstlisting}[morekeywords={}]
+  br i1 %t.7, label %rhs.2,
+              label %join.2
+rhs.2:
+  %t.9 = call i32 @fpl.half(i32 %t.8)
+  %t.10 = icmp eq i32 %t.9, 5
+  br label %join.2
+join.2:
+  %t.11 = phi i1 [ false, %join.1 ],
+                 [ %t.10, %rhs.2 ]
+\end{lstlisting}
+      \notu{\kod{limit > 0 \&\& half(limit) == 5} için üretilen IR. Sol taraf yanlışsa \kod{rhs.2} hiç çalışmaz.}
+      \vspace{0.3em}
+      \small
+      \begin{itemize}
+        \setlength{\itemsep}{0.2em}
+        \item \kod{phi}, dalın bittiği bloğu kullanır. Bu blok \kod{c->block} ile izleniyor.
+        \item \kod{-2147483648 / -1} LLVM'de tanımsız davranıştır. \kod{select} böleni 1 yapıp sonucu ters çeviriyor.
+        \item Üretilen adların hepsinde nokta var (\kod{\%t.4}, \kod{@fpl.f}). Kullanıcı adında nokta olamadığı için çakışma imkânsız.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{Test}
+\begin{frame}{Test düzeni}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.55\textwidth}
+      \footnotesize
+      \renewcommand{\arraystretch}{1.0}
+      \begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{0.6\linewidth}@{}}
+        \toprule
+        Kategori & Adet & Denetim \\
+        \midrule
+        \kod{valid} & 19 & verify, \kod{-O0}, \kod{-O2} ve yorumlayıcı aynı çıktı \\
+        \kod{errors} & 29 & 10 sözdizimi, 19 tip, birebir mesaj ve konum \\
+        \kod{recovery} & 7 & bağımsız hatalar, zincirleme yok \\
+        \kod{runtime} & 2 & sıfıra bölme ve kalan \\
+        \kod{json} & 4 & birebir ve geçerli JSON \\
+        kesme testi & 22 & her bayt önekinde çökme ve donma yok \\
+        \kod{examples} & 3 & \kod{.ll} yeniden üretilip doğrulanır \\
+        \bottomrule
+      \end{tabular}
+      \notu{\kod{./run\_tests.sh} tek komutla 86 testi çalıştırıyor.}
+      \vspace{0.3em}
+      \small
+      \begin{itemize}
+        \setlength{\itemsep}{0.15em}
+        \item Beklenen çıktılar elle hesaplandı ve bağımsız referans yorumlayıcı da aynı sonucu vermek zorunda.
+        \item \kod{-O2} IR'daki tanımsız davranışı kullanıp çıktıyı değiştirir, iki düzeyin aynı çıktısı bunu yakalar.
+        \item ASan ve UBSan ile 228 koşuda bellek hatası çıkmadı.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \textbf{Kod üreticide bozma testi}\par\vspace{0.3em}
+      \footnotesize
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        \kod{codegen.c} bozması & Düşen test \\
+        \midrule
+        \kod{add} $\to$ \kod{sub} & 8 \\
+        \kod{mul} $\to$ \kod{add} & 10 \\
+        bölmedeki \kod{select} ters & 7 \\
+        \kod{srem} $\to$ \kod{sdiv} & 5 \\
+        unary \kod{-} bozuk & 3 \\
+        \kod{sgt} $\to$ \kod{sge} & 2 \\
+        kısa devre sabiti ters & 2 \\
+        sıfır denetimi bozuk & 2 \\
+        \kod{!} bozuk & 1 \\
+        \kod{sle} $\to$ \kod{slt} & \textcolor{kirmizi}{\textbf{0}}, sonra yakalandı \\
+        \bottomrule
+      \end{tabular}\par
+      \notu{O anki 76 testlik suite ile ölçüldü.}
+      \vspace{0.2em}
+      \small
+      Hiçbir test \kod{3 <= 3} gibi eşitlik sınırını denemiyordu. \kod{compare\_bounds} her karşılaştırmayı sınırda da deniyor.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Bulunan hatalar}
+  \small
+  Spec'e karşı yapılan bağımsız inceleme dört hata buldu. Her biri düzeltildi ve bir regresyon testi eklendi.\par\vspace{0.5em}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}>{\bfseries\raggedright}p{0.17\linewidth}>{\raggedright}p{0.44\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}@{}}
+    \toprule
+    Hata & Girdi ve sebep & Düzeltme \\
+    \midrule
+    Geçerli program reddediliyordu & \kod{int n = sq(3); int sq(int n) \{...\}} için ``global \kod{n} kendine bağımlı'' hatası çıkıyordu. Bağımlılık taraması parametre \kod{n}'i global sanıyordu. & Tarama parametreleri ve yerel adları ayırıyor. Test \kod{global\_shadow}. \\
+    Segfault & 50\,000 terimlik bir toplam, özyinelemeli tip denetimi ve kod üretiminde C yığınını taşırıyordu. & İfade derinliği parser'da 1000 ile sınırlı ve düzgün bir hata veriliyor. Test \kod{too\_deep}. \\
+    Sessiz çıkış & 20\,000 iç içe parantezde Bison yığını doluyordu ve boş \kod{yyerror} hiçbir şey basmadan 1 ile çıkıyordu. & \kod{yyerror} artık ``program is nested too deeply'' basıyor. \\
+    Kurtarma taşması & Global tanımda unutulan \kod{;} sonrası kurtarma, sonraki fonksiyonun içindeki ilk \kod{;}'e kadar kayıp sahte bir hata üretiyordu. & Üst düzeyde sonraki tanımın tip anahtar kelimesinde duran bir \kod{error} kuralı eklendi. Test \kod{global\_missing\_semi}. \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.3em}
+
+  \small
+  En zor hata segfault oldu. Ağacı özyinelemeyle gezen her aşama C yığınının sınırına takılabiliyor.
+\end{frame}
+
+\section{LLM deneyi}
+\begin{frame}{LLM deneyi}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \small
+      Claude Haiku, \kod{claude -p --tools ""} ile boş bir klasörde çalıştırıldı ve yalnızca \kod{SPEC.md} ile tek bir görevi gördü. 10 normal görev (ikisi fonksiyon değeri kullanıyor) ve dilin kısıtlarını zorlayan 10 tuzak görev kullanıldı.\par\vspace{0.4em}
+      \footnotesize
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        Ölçüm & 10 görev & 10 tuzak \\
+        \midrule
+        İlk denemede doğru & 10/10 & 10/10 \\
+        Ham cevap derleniyor & 0/10 & 0/10 \\
+        Hata mesajıyla onarım & 6/10 & 7/10 \\
+        \textbf{Spec değişikliği sonrası} ham derleme & \textcolor{kirmizi}{\textbf{3/10}} & \textcolor{kirmizi}{\textbf{2/10}} \\
+        Spec değişikliği sonrası doğru & 10/10 & 9/10 \\
+        \bottomrule
+      \end{tabular}
+      \notu{Tek yanlış görevin yanlış okunmasından geldi. Her görev bir kez koşuldu.}
+      \vspace{0.3em}
+      \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        tiktoken \kod{cl100k} & Imu & Python & OCaml \\
+        \midrule
+        \kod{factorial} & 43 & 33 & 44 \\
+        \kod{higher\_order} & 159 & 155 & 181 \\
+        \kod{syntax\_tour} & 271 & 247 & 290 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \small
+      \begin{itemize}
+        \setlength{\itemsep}{0.2em}
+        \item Model dilin anlamında hiç hata yapmadı. Capture yasağını fark edip koda açıklayan bir yorum yazdı.
+        \item Tek hata türü çıktı biçimiydi. Cevapların hepsi markdown fence içindeydi.
+        \item Fence için eklenen açık hata mesajı onarımı tamamlayamadı, model düzeltmeyi yine fence içine koydu.
+        \item Spec'e eklenen tek cümle ham derlemeyi 0/20'den 5/20'ye çıkardı.
+        \item Eski ML tarzı sürümde de 20/20 doğru çıktı. Tanıdık sözdizimi ve örnekli kısa spec yetti, darboğaz modelin çıktı alışkanlığıydı.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{Demo}
+\begin{frame}{Demo}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.08}
+  \begin{tabular}{@{}>{\raggedright}p{0.17\linewidth}>{\raggedright}p{0.53\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}@{}}
+    \toprule
+    Gösterilecek & Komut & Beklenen \\
+    \midrule
+    Geçerli program & \kod{fplc examples/factorial.imu --emit-ll -o f.ll}\newline\kod{clang f.ll runtime.c -o f \&\& ./f} & \kod{120} \\
+    AST ve IR & \kod{fplc examples/syntax\_tour.imu --emit-ast}\newline\kod{fplc examples/higher\_order.imu --emit-ll} & ağaç, lambda, \kod{phi} \\
+    Birden çok hata & \kod{fplc tests/recovery/stmt\_errors.imu --check} & 3 hata, çıkış kodu 1 \\
+    Zincirleme yok & \kod{fplc tests/recovery/type\_cascade.imu --check} & her hata bir kez \\
+    JSON & \kod{fplc ... --check --diagnostics=json} & tek JSON belgesi \\
+    Sıfıra bölme & \kod{tests/runtime/div\_zero.imu} derlenip çalıştırılır & çıkış kodu 1 \\
+    Bozma testi & \kod{codegen.c:131} \kod{add} $\to$ \kod{sub}, \kod{./run\_tests.sh}\newline\kod{git restore src/codegen.c} ile geri alınır & birkaç FAIL, sonra \kod{86 passed} \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.6em}
+  {\color{kirmizi}\rule{2.5em}{2pt}}\par
+  \vspace{0.2em}
+  {\baslik\Large Teşekkürler, sorularınız?}\par
+\end{frame}
+
+\end{document}

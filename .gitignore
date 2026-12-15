@@ -9,3 +9,10 @@ report/*.log
 report/*.out
 report/REPORT.pdf
 report/build.log
+slides/*.aux
+slides/*.log
+slides/*.nav
+slides/*.out
+slides/*.snm
+slides/*.toc
+slides/build.log
