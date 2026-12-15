@@ -5,6 +5,48 @@ BIL 463 final project. Solo project.
 - Implementation path: **A** (C + flex + Bison, emits LLVM IR as `.ll` text)
 - Language: **Imu**, source files `.imu`. Full definition in [SPEC.md](SPEC.md).
 
+## Imu is a functional language with C-like syntax
+
+The assignment fixes the semantics and leaves the syntax free ("You choose the name, syntax, and
+personality of your language"). Imu keeps every functional rule of the assignment and only writes
+it in a C-like surface so that it reads like the code most people and LLMs have seen:
+
+| Functional core (assignment) | Imu | Note |
+|---|---|---|
+| `let x = e1 in e2`, lexical scope, shadowing | `int x = e1;` followed by the rest of the block | the name is bound once and never changes: no assignment exists, `x = 2;` is a compile error. Each binding becomes one SSA value, no `alloca`. Shadowing needs an inner block: declaring `x` twice in the same block is an error, as in C |
+| `if e1 then e2 else e3` as an expression | `e1 ? e2 : e3` | both branches must have the same type; compiled to `br` + `phi` |
+| `fun (x: int) -> e` | `(int x) => e` | anonymous function, may not capture (error), lifted to a top-level LLVM function |
+| `int -> int`, higher-order functions | `int(int)` | functions are values: passed as arguments, stored in variables, called through `ptr`. They cannot be returned: without closures (not required by the assignment) a returned function could not capture anything, so return types are only `int` or `bool` |
+| no loops, no mutation | no `for`, no `while`, no `=` on variables | repetition is recursion (also mutual recursion) |
+| strict, left-to-right, call-by-value, no partial application | same | `&&`, `\|\|`, `?:` short-circuit |
+
+The assignment's own example program, written in Imu, prints `10` like the original:
+
+```c
+int double(int x) { return x * 2; }
+int apply(int(int) f, int x) { return f(x); }      // takes a function as an argument
+int fact(int n) {
+    return n <= 1 ? 1 : n * fact(n - 1);            // if-then-else as an expression
+}
+int answer() {
+    int x = 5;                                       // let x = 5 in
+    int y = apply(double, x);                        // let y = apply double x in
+    return y > fact(3) ? y : fact(3);                // if y > fact 3 then y else fact 3
+}
+int main() {
+    print_int(answer());
+    return 0;
+}
+```
+
+Its IR has the same shape as the example in the assignment: `int x = 5;` emits no instruction
+(the constant flows straight into `call @fpl.apply(ptr @fpl.double, i32 5)`), and `?:` becomes
+`br` to `then`/`else` blocks joined by `phi i32 [ %t.1, %then.1 ], [ %t.4, %else.1 ]`.
+The compiler handles `return` and statement-level `if` directly, but each has an expression
+equivalent: a body `{ int x = e; ...; return r; }` means `let x = e in ... r`,
+`if (c) { return a; } return b;` means `c ? a : b`, and `print_int(x);` means
+`let _ = print_int x in ...`. Printing is the only side effect, and nothing can change state.
+
 ## Toolchain (tested on macOS 27, arm64)
 
 | Tool | Version | Used for |

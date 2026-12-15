@@ -55,6 +55,11 @@ olarak okunabilir), bu yüzden ya düzen kuralı ya da ayırıcı token gerekiyo
 (bloğun son ifadesi değeri olur): C alışkanlığına ters düştü. Seçilen biçimde \code{let x = e1 in e2}
 yerine blok içinde \code{int x = e1; ...}, değer döndüren \code{if} yerine \code{c ? a : b}
 kullanılır; komut olan \code{if (c) \{...\} else \{...\}} ve erken \code{return} de vardır.
+Değişen yalnızca yazımdır, semantik fonksiyoneldir: değişkenler değiştirilemez, döngü yoktur,
+fonksiyonlar değer olarak geçirilir (ama döndürülmez, bkz. Karar 3). Derleyici komutları doğrudan
+işler ama her birinin ifade karşılığı vardır: \code{\{ int x = e; ...; return r; \}} gövdesi
+\code{let x = e in ... r} ile eşdeğerdir. Tek fark gölgelemenin iç blok gerektirmesidir. Spec'teki örnek program Imu'da da \code{10} basar ve
+aynı biçimde IR üretir (\code{int x = 5;} için komut yok, \code{?:} için \code{br} ve \code{phi}).
 
 \textbf{Karar 2: Değiştirilemez değişkenler, gölgeleme yalnızca iç blokta.} Atama ve döngü yoktur
 (spec gereği); \code{x = 2;} için ``variables are immutable'' hatası verilir. Aynı blokta ikinci kez
@@ -172,14 +177,15 @@ mesajı bir kez geri verilir. Beklenen çıktılar ayrı referans çözümlerle 
 \toprule
 Ölçüm & 10 görev & 10 tuzak görev \\
 \midrule
-İlk denemede doğru (fence temizlendikten sonra) & 10/10 & 10/10 \\
-Ham cevap olduğu gibi derleniyor & 0/10 & 0/10 \\
-Onarım döngüsü (hata mesajı geri verilince) düzeltti & 6/10 & 7/10 \\
-\textbf{Değişiklik sonrası} ham cevap derleniyor & 3/10 & 2/10 \\
-\textbf{Değişiklik sonrası} doğru & 10/10 & 9/10 \\
+Kod doğru (\code{```} satırları silinince) & 10/10 & 10/10 \\
+Cevap olduğu gibi derleniyor & 0/10 & 0/10 \\
+Hata mesajı geri verilince düzeldi & 6/10 & 7/10 \\
+\textbf{SPEC'e ``\code{```} koyma'' eklenince} olduğu gibi derleniyor & 3/10 & 2/10 \\
+SPEC değişikliği sonrası kod doğru & 10/10 & 9/10 \\
 \bottomrule
 \end{tabular}
-\caption{LLM deneyi sonuçları (\code{llm/results/}).}
+\caption{LLM deneyi sonuçları (\code{llm/results/}). Model kodu \code{```} (markdown) işaretleri içine
+koydu ve derleyici bu işaretleri kabul etmiyor.}
 \end{table}
 
 \textbf{Bulgular.} Model dilin semantiğinde hiç hata yapmadı: capture yasağını fark edip kodun içine
@@ -190,9 +196,9 @@ derleyici bunları reddetti. Lexer'a fence için tek ve açık bir hata mesajı 
 kalan 7 başarısızlığın hepsi, modelin düzelttiği kodu yine fence içine koymasıydı.
 
 \textbf{Tek değişiklik ve yeniden ölçüm.} \code{SPEC.md}'ye tek cümle eklendi: ``A source file is plain
-program text: never wrap it in markdown code fences.'' Ham derlenme 0/20'den 5/20'ye çıktı. Tek yanlış
+program text: never wrap it in markdown code fences.'' Olduğu gibi derlenen cevap sayısı 0/20'den 5/20'ye çıktı. Tek yanlış
 (\code{p07}) dilden değil görevin yanlış okunmasından geldi (fazladan bir \code{print\_int(10)}).
-Dilin önceki ML tarzı sürümünde de sonuç aynıydı (20/20 doğru, ham derlenme 1/20; daha açık bir fence
+Dilin önceki ML tarzı sürümünde de sonuç aynıydı (20/20 doğru, olduğu gibi derlenen 1/20; daha açık bir fence
 mesajı onarımı 13/19'da bıraktı): sözdizimi değişikliği LLM başarısını etkilemedi.
 
 \textbf{Token sayıları.} Örnek programlar ve birebir aynı çıktıyı veren Python ve OCaml karşılıkları

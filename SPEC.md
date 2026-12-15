@@ -2,6 +2,8 @@
 
 Imu is a small, strictly typed, purely functional language with C-like syntax: `int`, `bool` and
 function types, immutable variables, no loops. Source files use `.imu`; the compiler is `fplc`.
+Only the notation is C-like: `T x = e1; rest` corresponds to `let x = e1 in rest`, `c ? a : b` to
+`if c then a else b`, `(int x) => e` to `fun (x: int) -> e`, and `int(int)` to `int -> int`.
 
 ## 1. Tokens
 

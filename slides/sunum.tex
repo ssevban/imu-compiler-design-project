@@ -293,23 +293,23 @@ join.2:
 
 \begin{frame}{Bulunan hatalar}
   \small
-  Spec'e karşı yapılan bağımsız inceleme dört hata buldu. Her biri düzeltildi ve bir regresyon testi eklendi.\par\vspace{0.5em}
+  Projeyi bağımsız bir inceleme hocanın şartnamesine göre denetledi ve dört hata buldu. Hepsi düzeltildi ve her biri için yeni bir test eklendi.\par\vspace{0.5em}
   \footnotesize
-  \renewcommand{\arraystretch}{1.15}
-  \begin{tabular}{@{}>{\bfseries\raggedright}p{0.17\linewidth}>{\raggedright}p{0.44\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}@{}}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}>{\bfseries\raggedright}p{0.2\linewidth}>{\raggedright}p{0.4\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}@{}}
     \toprule
-    Hata & Girdi ve sebep & Düzeltme \\
+    Hata & Ne oluyordu & Nasıl düzeldi \\
     \midrule
-    Geçerli program reddediliyordu & \kod{int n = sq(3); int sq(int n) \{...\}} için ``global \kod{n} kendine bağımlı'' hatası çıkıyordu. Bağımlılık taraması parametre \kod{n}'i global sanıyordu. & Tarama parametreleri ve yerel adları ayırıyor. Test \kod{global\_shadow}. \\
-    Segfault & 50\,000 terimlik bir toplam, özyinelemeli tip denetimi ve kod üretiminde C yığınını taşırıyordu. & İfade derinliği parser'da 1000 ile sınırlı ve düzgün bir hata veriliyor. Test \kod{too\_deep}. \\
-    Sessiz çıkış & 20\,000 iç içe parantezde Bison yığını doluyordu ve boş \kod{yyerror} hiçbir şey basmadan 1 ile çıkıyordu. & \kod{yyerror} artık ``program is nested too deeply'' basıyor. \\
-    Kurtarma taşması & Global tanımda unutulan \kod{;} sonrası kurtarma, sonraki fonksiyonun içindeki ilk \kod{;}'e kadar kayıp sahte bir hata üretiyordu. & Üst düzeyde sonraki tanımın tip anahtar kelimesinde duran bir \kod{error} kuralı eklendi. Test \kod{global\_missing\_semi}. \\
+    Doğru program reddediliyordu & Global bir sabitle aynı adı taşıyan fonksiyon parametresi, global sanılıyordu. Derleyici doğru bir programa ``kendine bağımlı'' hatası veriyordu. & Parametre ve yerel değişkenler artık globalden ayrılıyor. \\
+    Çökme (segfault) & Çok uzun bir ifade (50\,000 terimlik toplam) derleyiciyi çökertiyordu. Ağacı gezen fonksiyonlar kendini çok derin çağırıp C yığınını dolduruyordu. & İfade derinliği 1000 ile sınırlandı. Daha derin ifadede çökme yerine hata mesajı veriliyor. \\
+    Mesajsız çıkış & 20\,000 iç içe parantezde derleyici hiçbir hata basmadan 1 ile çıkıyordu. & ``program is nested too deeply'' mesajı basılıyor. \\
+    Yanlış ek hata & Global tanımda unutulan tek bir \kod{;}, sonraki fonksiyonda olmayan bir hatanın raporlanmasına yol açıyordu. & Kurtarma artık sonraki tanımın başında duruyor. \\
     \bottomrule
   \end{tabular}
-  \vspace{0.3em}
+  \vspace{0.5em}
 
   \small
-  En zor hata segfault oldu. Ağacı özyinelemeyle gezen her aşama C yığınının sınırına takılabiliyor.
+  En zor hata çökme oldu, çünkü C ile yazılan derleyicide yığın sınırını da düşünmek gerekiyordu.
 \end{frame}
 
 \section{LLM deneyi}
@@ -317,20 +317,20 @@ join.2:
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.53\textwidth}
       \small
-      Claude Haiku, \kod{claude -p --tools ""} ile boş bir klasörde çalıştırıldı ve yalnızca \kod{SPEC.md} ile tek bir görevi gördü. 10 normal görev (ikisi fonksiyon değeri kullanıyor) ve dilin kısıtlarını zorlayan 10 tuzak görev kullanıldı.\par\vspace{0.4em}
+      Claude Haiku araçsız çalıştı ve yalnızca \kod{SPEC.md} ile tek bir görevi gördü. 10 normal görev (ikisi fonksiyon değeri kullanıyor) ve 10 tuzak görev kullanıldı.\par\vspace{0.3em}
       \footnotesize
-      \begin{tabular}{@{}lcc@{}}
+      \begin{tabular}{@{}>{\raggedright}p{0.6\linewidth}cc@{}}
         \toprule
         Ölçüm & 10 görev & 10 tuzak \\
         \midrule
-        İlk denemede doğru & 10/10 & 10/10 \\
-        Ham cevap derleniyor & 0/10 & 0/10 \\
-        Hata mesajıyla onarım & 6/10 & 7/10 \\
-        \textbf{Spec değişikliği sonrası} ham derleme & \textcolor{kirmizi}{\textbf{3/10}} & \textcolor{kirmizi}{\textbf{2/10}} \\
-        Spec değişikliği sonrası doğru & 10/10 & 9/10 \\
+        Kod doğru (\kod{```} satırları silinince) & 10/10 & 10/10 \\
+        Cevap olduğu gibi derleniyor & 0/10 & 0/10 \\
+        Hata mesajı geri verilince düzeldi & 6/10 & 7/10 \\
+        \textbf{SPEC'e ``\kod{```} koyma'' eklenince} olduğu gibi derleniyor & \textcolor{kirmizi}{\textbf{3/10}} & \textcolor{kirmizi}{\textbf{2/10}} \\
+        SPEC değişikliğinden sonra doğru & 10/10 & 9/10 \\
         \bottomrule
       \end{tabular}
-      \notu{Tek yanlış görevin yanlış okunmasından geldi. Her görev bir kez koşuldu.}
+      \notu{Model kodu \kod{```} (markdown) işaretleri içine koydu, derleyici bunları kabul etmiyor. Tek yanlış görevin yanlış okunmasından geldi.}
       \vspace{0.3em}
       \begin{tabular}{@{}lrrr@{}}
         \toprule
@@ -349,7 +349,7 @@ join.2:
         \item Model dilin anlamında hiç hata yapmadı. Capture yasağını fark edip koda açıklayan bir yorum yazdı.
         \item Tek hata türü çıktı biçimiydi. Cevapların hepsi markdown fence içindeydi.
         \item Fence için eklenen açık hata mesajı onarımı tamamlayamadı, model düzeltmeyi yine fence içine koydu.
-        \item Spec'e eklenen tek cümle ham derlemeyi 0/20'den 5/20'ye çıkardı.
+        \item SPEC'e eklenen tek cümleyle olduğu gibi derlenen cevap sayısı 0/20'den 5/20'ye çıktı.
         \item Eski ML tarzı sürümde de 20/20 doğru çıktı. Tanıdık sözdizimi ve örnekli kısa spec yetti, darboğaz modelin çıktı alışkanlığıydı.
       \end{itemize}
     \end{column}
