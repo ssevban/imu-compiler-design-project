@@ -15,15 +15,17 @@ int yyparse(void);
 typedef enum { M_NONE, M_AST, M_DOT, M_PNG, M_CHECK, M_LL, M_INTERP } Mode;
 
 static const char *input;
+static int json_diagnostics;
 
 static void usage(void) {
     fprintf(stderr,
-            "usage: fplc <file> (--emit-ast | --emit-dot | --emit-png | --check | --emit-ll | --interp) [-o out]\n");
+            "usage: fplc <file> (--emit-ast | --emit-dot | --emit-png | --check | --emit-ll | --interp) [--diagnostics=text|json] [-o out]\n");
     exit(1);
 }
 
 static void fail_with_diagnostics(void) {
-    diag_print(input);
+    if (json_diagnostics) diag_print_json(input);
+    else diag_print(input);
     exit(1);
 }
 
@@ -69,6 +71,8 @@ int main(int argc, char **argv) {
         else if (!strcmp(a, "--check")) mode = M_CHECK;
         else if (!strcmp(a, "--emit-ll")) mode = M_LL;
         else if (!strcmp(a, "--interp")) mode = M_INTERP;
+        else if (!strcmp(a, "--diagnostics=json")) json_diagnostics = 1;
+        else if (!strcmp(a, "--diagnostics=text")) json_diagnostics = 0;
         else if (!strcmp(a, "-o") && i + 1 < argc) out = argv[++i];
         else if (a[0] == '-') usage();
         else if (!input) input = a;

@@ -1,0 +1,8 @@
+int apply(int(int) f, int x) { return f(x); }
+
+bool not_int(bool b) { return !b; }
+
+int main() {
+    print_int(apply(not_int, 3));
+    return 0;
+}

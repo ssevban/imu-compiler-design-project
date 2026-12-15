@@ -75,6 +75,17 @@ for dir in tests/errors tests/recovery; do
   done
 done
 
+for src in tests/json/*.imu; do
+  [ -e "$src" ] || continue
+  exp=${src%.imu}.expected
+  ./fplc "$src" --check --diagnostics=json > /dev/null 2> "$TMP/err"
+  code=$?
+  if [ $code -ne 1 ]; then bad "$src" "exit $code, expected 1"
+  elif ! diff -u "$exp" "$TMP/err" > "$TMP/diff"; then bad "$src" "json diagnostics differ"; cat "$TMP/diff"
+  elif ! python3 -I -c 'import json,sys; json.load(open(sys.argv[1]))' "$TMP/err"; then bad "$src" "invalid JSON"
+  else ok "$src"; fi
+done
+
 # truncating any valid program at any byte must not crash or hang the compiler
 for src in tests/valid/*.imu examples/*.imu; do
   [ -e "$src" ] || continue

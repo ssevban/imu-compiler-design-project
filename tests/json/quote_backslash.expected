@@ -1,0 +1,8 @@
+{
+  "file": "tests/json/quote_backslash.imu",
+  "errors": [
+    {"line": 2, "column": 15, "severity": "error", "message": "unexpected character '\\'"},
+    {"line": 3, "column": 13, "severity": "error", "message": "unexpected character '\"'"},
+    {"line": 3, "column": 15, "severity": "error", "message": "unexpected character '\"'"}
+  ]
+}

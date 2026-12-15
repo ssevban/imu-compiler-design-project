@@ -1,0 +1,8 @@
+{
+  "file": "tests/json/lexer_errors.imu",
+  "errors": [
+    {"line": 1, "column": 9, "severity": "error", "message": "integer literal cannot have a leading zero"},
+    {"line": 2, "column": 9, "severity": "error", "message": "integer literal out of 32-bit range"},
+    {"line": 3, "column": 9, "severity": "error", "message": "identifier cannot start with a digit"}
+  ]
+}

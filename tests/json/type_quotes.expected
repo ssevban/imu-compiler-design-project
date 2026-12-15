@@ -1,0 +1,6 @@
+{
+  "file": "tests/json/type_quotes.imu",
+  "errors": [
+    {"line": 6, "column": 21, "severity": "error", "message": "argument 1 of 'apply' must be int(int), found bool(bool)"}
+  ]
+}

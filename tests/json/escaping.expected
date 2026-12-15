@@ -1,0 +1,7 @@
+{
+  "file": "tests/json/escaping.imu",
+  "errors": [
+    {"line": 1, "column": 1, "severity": "error", "message": "markdown code fence is not part of the program, remove the ``` line"},
+    {"line": 5, "column": 1, "severity": "error", "message": "markdown code fence is not part of the program, remove the ``` line"}
+  ]
+}
